@@ -5,13 +5,20 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Mail, ArrowUpRight } from "lucide-react";
+import { Mail, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import ElevateProject from "./components/ElevateProject";
 import SignatureCoffeeProject from "./components/SignatureCoffeeProject";
 import BrewCoProject from "./components/BrewCoProject";
 import LumineStudioProject from "./components/LumineStudioProject";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const HERO_SERVICES = [
+  "Social Media Campaigns",
+  "3D Product Visuals",
+  "Promotional Videos",
+  "Interactive Digital Presentations",
+];
 
 /* =========================================================
    3D PARTICLE FIELD
@@ -217,6 +224,13 @@ function Scene({ isMobile }: { isMobile: boolean }) {
 export default function Home() {
   const pageRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
+
+  const scrollToSelectedWork = () => {
+    const target = document.getElementById("selected-work");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   useEffect(() => {
     const checkViewport = () => {
@@ -481,12 +495,29 @@ export default function Home() {
             <span className="hero-word">PURPOSE.</span>
           </h1>
 
-          <div className="hero-description hero-small">
-            <p>
-              I create purposeful visual experiences where strategy, design and
-              storytelling work together to communicate clearly and leave a
-              lasting impression.
-            </p>
+          <div className="hero-services hero-small" aria-label="Services offered">
+            <span className="hero-services-label">WHAT I DELIVER — SELECT TO EXPLORE</span>
+
+            <ul className="hero-services-list">
+              {HERO_SERVICES.map((service) => (
+                <li key={service}>
+                  <button
+                    type="button"
+                    className="hero-service-pill"
+                    onClick={scrollToSelectedWork}
+                  >
+                    <span className="hero-service-bullet" aria-hidden="true" />
+                    <span>{service}</span>
+                    <ArrowDownRight
+                      size={13}
+                      strokeWidth={1.9}
+                      className="hero-service-arrow"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="hero-contacts hero-small" aria-label="Contact links">
@@ -661,7 +692,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="work-transition">
+      <section id="selected-work" className="work-transition">
         <div className="transition-number">05</div>
 
         <div className="transition-title">
@@ -673,8 +704,9 @@ export default function Home() {
         <div className="transition-line" />
 
         <p>
-          A collection of visual identities, campaigns and digital experiences
-          created with purpose.
+          Scroll down to explore each project showcase — tap any screen to play
+          its motion sequence, or open the campaign posts archive beneath each
+          piece.
         </p>
       </section>
 
@@ -890,7 +922,7 @@ export default function Home() {
           position: absolute;
           z-index: 10;
           left: 7vw;
-          top: 50%;
+          top: 52%;
           transform: translateY(-50%);
           width: min(760px, 78vw);
           transform-style: preserve-3d;
@@ -899,7 +931,7 @@ export default function Home() {
         }
 
         .hero-index {
-          margin-bottom: 28px;
+          margin-bottom: 22px;
           color: #9e8651;
           font-size: 10px;
           letter-spacing: 0.25em;
@@ -932,18 +964,65 @@ export default function Home() {
           font-style: italic;
         }
 
-        .hero-description {
-          width: 350px;
-          margin-top: 58px;
+        .hero-services {
+          margin-top: 38px;
           margin-left: 7vw;
+          max-width: 540px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
         }
 
-        .hero-description p {
+        .hero-services-label {
+          font-size: 9.5px;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: rgba(229, 222, 213, 0.58);
+        }
+
+        .hero-services-list {
+          list-style: none;
           margin: 0;
-          color: #e5ded5;
-          opacity: 0.72;
-          font-size: 13px;
-          line-height: 1.8;
+          padding: 0;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+
+        .hero-service-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 7px 13px;
+          border-radius: 999px;
+          border: 1px solid rgba(229, 222, 213, 0.22);
+          background: rgba(17, 24, 21, 0.62);
+          color: #f2ece2;
+          font-size: 11.5px;
+          letter-spacing: 0.04em;
+          cursor: pointer;
+          transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .hero-service-pill:hover,
+        .hero-service-pill:focus-visible {
+          transform: translateY(-1px);
+          border-color: rgba(214, 179, 106, 0.85);
+          background: rgba(214, 179, 106, 0.16);
+        }
+
+        .hero-service-bullet {
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #d6b36a;
+          flex-shrink: 0;
+        }
+
+        .hero-service-arrow {
+          color: #d6b36a;
+          opacity: 0.85;
+          flex-shrink: 0;
         }
 
         .hero-contacts {
@@ -951,7 +1030,7 @@ export default function Home() {
           flex-direction: column;
           align-items: flex-start;
           gap: 10px;
-          margin-top: 26px;
+          margin-top: 24px;
           margin-left: 7vw;
         }
 
@@ -1009,7 +1088,7 @@ export default function Home() {
           display: flex;
           align-items: center;
           gap: 18px;
-          margin-top: 44px;
+          margin-top: 32px;
           margin-left: 7vw;
           font-size: 9px;
           letter-spacing: 0.22em;
@@ -1342,11 +1421,11 @@ export default function Home() {
         }
 
         .work-transition p {
-          max-width: 420px;
+          max-width: 440px;
           margin-left: auto;
           color: #e5ded5;
-          opacity: 0.68;
-          font-size: 12px;
+          opacity: 0.76;
+          font-size: 13px;
           line-height: 1.8;
         }
 
@@ -1634,12 +1713,12 @@ export default function Home() {
 
           .hero-content {
             left: 22px;
-            top: 44%;
+            top: 46%;
             width: calc(100% - 44px);
           }
 
           .hero-content h1 {
-            font-size: clamp(48px, 13vw, 82px);
+            font-size: clamp(44px, 12.2vw, 76px);
             line-height: 0.92;
             letter-spacing: -0.015em;
           }
@@ -1648,10 +1727,19 @@ export default function Home() {
             margin-left: 6vw;
           }
 
-          .hero-description {
-            margin-top: 24px;
+          .hero-services {
+            margin-top: 20px;
             margin-left: 0;
-            width: min(320px, 85vw);
+            max-width: 100%;
+          }
+
+          .hero-services-list {
+            gap: 7px;
+          }
+
+          .hero-service-pill {
+            padding: 6px 11px;
+            font-size: 10.5px;
           }
 
           .hero-contacts {
@@ -1661,7 +1749,7 @@ export default function Home() {
           }
 
           .hero-bottom {
-            margin-top: 24px;
+            margin-top: 22px;
             margin-left: 0;
           }
 
