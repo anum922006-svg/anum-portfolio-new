@@ -547,11 +547,11 @@ export default function Home() {
             <h2 className="about-reveal">
               I’m Anum Farid.
               <br />
-              <em>An Accounting &amp; Finance</em>
+              <em>An analytical perspective,</em>
               <br />
-              student with a
+              shaped by creativity
               <br />
-              designer’s perspective.
+              and visual storytelling.
             </h2>
 
             <p className="about-reveal">
