@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Pause, ArrowUpRight, Film } from "lucide-react";
+import { Play, Pause, ArrowUpRight, Film, AlertCircle } from "lucide-react";
 
 export interface CarVideoItem {
   id: "callouts" | "showcase" | "assembly";
@@ -43,10 +43,12 @@ interface CarProjectProps {
 export default function CarProject({ onExplorePosts }: CarProjectProps) {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const activeVideo = VIDEOS[activeIndex] ?? VIDEOS[0];
 
   const handleSelectVideo = (index: number) => {
+    setLoadError(null);
     setActiveIndex(index);
     setIsPlaying(true);
   };
@@ -80,16 +82,33 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
         <div className="car-video-stage">
           <video
             key={activeVideo.src}
-            src={activeVideo.src}
             poster={activeVideo.poster}
             controls
             playsInline
-            preload="metadata"
+            preload="auto"
             onClick={handleStageClick}
-            onPlay={() => setIsPlaying(true)}
+            onLoadedData={() => setLoadError(null)}
+            onPlay={() => {
+              setLoadError(null);
+              setIsPlaying(true);
+            }}
             onPause={() => setIsPlaying(false)}
+            onError={() =>
+              setLoadError(
+                `Unable to load "${activeVideo.src}". Verify the file exists in public/videos/ and is encoded as H.264 MP4.`
+              )
+            }
             className="car-video-player"
-          />
+          >
+            <source src={activeVideo.src} type="video/mp4" />
+          </video>
+
+          {loadError && (
+            <div className="car-video-error" role="alert">
+              <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{loadError}</span>
+            </div>
+          )}
         </div>
 
         {/* 3 Video Selector Cards */}
@@ -152,17 +171,17 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             ),
             linear-gradient(180deg, #121714 0%, #0e1310 100%);
           color: #e5ded5;
-          padding: 90px 7vw 105px;
+          padding: 110px 7vw;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
         }
 
         .car-project-inner {
-          max-width: 1120px;
+          max-width: 1220px;
           margin: 0 auto;
         }
 
         .car-project-header {
-          margin-bottom: 32px;
+          margin-bottom: 36px;
         }
 
         .car-project-kicker {
@@ -175,10 +194,10 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
         }
 
         .car-project-title {
-          margin: 0 0 10px;
+          margin: 0 0 12px;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(30px, 4vw, 48px);
-          line-height: 1.02;
+          font-size: clamp(32px, 4.2vw, 52px);
+          line-height: 1.04;
           letter-spacing: -0.02em;
           font-weight: 400;
           color: #f4efe6;
@@ -191,13 +210,14 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
         .car-project-desc {
           margin: 0;
-          max-width: 680px;
-          font-size: 14.5px;
-          line-height: 1.6;
-          color: rgba(229, 222, 213, 0.72);
+          max-width: 720px;
+          font-size: 15px;
+          line-height: 1.65;
+          color: rgba(229, 222, 213, 0.75);
         }
 
         .car-video-stage {
+          position: relative;
           width: 100%;
           border-radius: 18px;
           overflow: hidden;
@@ -216,8 +236,25 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           background: #070908;
         }
 
+        .car-video-error {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          padding: 24px;
+          text-align: center;
+          background: rgba(8, 11, 9, 0.88);
+          color: #f4efe6;
+          font-size: 13.5px;
+          line-height: 1.5;
+          pointer-events: none;
+        }
+
         .car-video-grid {
-          margin-top: 20px;
+          margin-top: 22px;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 16px;
@@ -289,7 +326,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
         }
 
         .car-archive-row {
-          margin-top: 22px;
+          margin-top: 24px;
           display: flex;
           justify-content: flex-start;
         }

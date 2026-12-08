@@ -1351,6 +1351,7 @@ export default function Home() {
           position: relative !important;
           width: 100% !important;
           max-width: 100% !important;
+          min-height: 360px;
           background: radial-gradient(
               circle at 72% 40%,
               rgba(158, 134, 81, 0.12),
@@ -1358,7 +1359,7 @@ export default function Home() {
             ),
             linear-gradient(155deg, #131815 0%, #1a231f 55%, #101412 100%);
           color: #e5ded5;
-          padding: 130px 7vw 105px !important;
+          padding: 145px 7vw 120px !important;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
         }
 
@@ -1387,18 +1388,19 @@ export default function Home() {
           flex-wrap: wrap;
           align-items: flex-end;
           justify-content: space-between;
-          gap: 36px 64px;
+          gap: 48px 72px;
         }
 
         .selected-work-meta {
-          flex: 1 1 420px;
-          max-width: 880px !important;
+          flex: 1 1 460px;
+          max-width: 960px !important;
+          padding-bottom: 8px;
         }
 
         .transition-title {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(56px, 8vw, 124px) !important;
-          line-height: 0.92 !important;
+          font-size: clamp(58px, 8.2vw, 128px) !important;
+          line-height: 0.94 !important;
           letter-spacing: -0.02em;
           text-transform: uppercase;
           color: #f4efe6;
@@ -1415,18 +1417,18 @@ export default function Home() {
         }
 
         .transition-line {
-          width: 140px;
+          width: 150px;
           height: 1px;
           background: #d6b36a;
-          margin: 0 0 24px;
+          margin: 0 0 28px;
         }
 
         .work-transition p {
           margin: 0;
           width: 100% !important;
           max-width: 100% !important;
-          font-size: 17px !important;
-          line-height: 1.7 !important;
+          font-size: 17.5px !important;
+          line-height: 1.75 !important;
           color: rgba(229, 222, 213, 0.82);
         }
 
