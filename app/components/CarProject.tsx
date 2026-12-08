@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Image as ImageIcon, Play, Pause, X } from "lucide-react";
+import { Image as ImageIcon, X } from "lucide-react";
 
 export default function CarProject() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -39,12 +39,16 @@ export default function CarProject() {
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-[#E5DED5]/80 max-w-md md:text-right">
-            Tap or click the screen to play the BMW showcase with callouts—3.0L S58 twin-turbo power, sharp stance, and full detail.
-          </p>
+          <button
+            type="button"
+            onClick={toggleVideoPlay}
+            className="self-start md:self-auto rounded-full border border-[#E5DED5]/20 bg-[#181E22]/90 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#E5DED5]/85 hover:border-[#C5A467] transition cursor-pointer"
+          >
+            {isPlaying ? "TOUCH SCREEN TO PAUSE" : "TOUCH SCREEN TO PLAY"}
+          </button>
         </div>
 
-        {/* Click-to-Play Video + Spec Callout Card */}
+        {/* Touch-to-Play Video + Spec Callout Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
             <div
@@ -58,7 +62,7 @@ export default function CarProject() {
                   toggleVideoPlay();
                 }
               }}
-              className="group relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none"
+              className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none"
             >
               <video
                 ref={videoRef}
@@ -72,32 +76,11 @@ export default function CarProject() {
                 onEnded={() => setIsPlaying(false)}
                 className="w-full h-auto max-h-[70vh] object-contain mx-auto block"
               />
-
-              {/* Play / Pause Indicator Overlay */}
-              <div
-                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
-                  isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
-                }`}
-              >
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A467]/70 bg-[#121619]/85 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-[#F5EFE4] backdrop-blur-sm">
-                  {isPlaying ? (
-                    <>
-                      <Pause className="w-4 h-4 text-[#C5A467]" />
-                      <span>Pause</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 text-[#C5A467] fill-[#C5A467]" />
-                      <span>Click Screen to Play</span>
-                    </>
-                  )}
-                </span>
-              </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[#E5DED5]/60">
               <span>BMW SHOWCASE WITH CALLOUTS</span>
-              <span>{isPlaying ? "PLAYING • CLICK TO PAUSE" : "CLICK SCREEN TO START"}</span>
+              <span>{isPlaying ? "PLAYING • TOUCH SCREEN TO PAUSE" : "TOUCH SCREEN TO PLAY"}</span>
             </div>
           </div>
 
@@ -128,10 +111,10 @@ export default function CarProject() {
           </div>
         </div>
 
-        {/* Bottom Bar: Click Icon to Open/Close Campaign Post */}
+        {/* Bottom Bar: Toggle Single Campaign Post */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
           <p className="text-xs sm:text-sm text-[#E5DED5]/75">
-            Click the screen to play the callout showcase, or click the post icon to open the campaign post.
+            Touch screen to play the callout showcase, or open the campaign post.
           </p>
 
           <button
