@@ -1121,13 +1121,13 @@ export default function Home() {
         }
 
         /* =========================================================
-           LIGHT SECTIONS — GREEN CHARCOAL TEXT
+           LIGHT SECTIONS — BROWN-BEIGE LABELS & CHARCOALISH GREEN TEXT
            ========================================================= */
 
         .section-light {
           position: relative;
           background: #e5ded5;
-          color: #17251f;
+          color: #2f4139;
           padding: 120px 6vw;
         }
 
@@ -1145,17 +1145,18 @@ export default function Home() {
 
         .section-number {
           position: absolute;
-          top: 44px;
+          top: 36px;
           right: 6vw;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(48px, 6vw, 88px);
+          font-size: clamp(22px, 2.2vw, 32px);
+          letter-spacing: 0.16em;
           line-height: 1;
-          color: rgba(23, 37, 31, 0.16);
+          color: rgba(140, 115, 68, 0.52);
           pointer-events: none;
         }
 
         .section-dark .section-number {
-          color: rgba(229, 222, 213, 0.14);
+          color: rgba(214, 179, 106, 0.42);
         }
 
         .section-grid {
@@ -1171,7 +1172,7 @@ export default function Home() {
           font-size: 11px;
           letter-spacing: 0.24em;
           text-transform: uppercase;
-          color: #273b32;
+          color: #8c7344;
           font-weight: 700;
           padding-top: 8px;
         }
@@ -1185,7 +1186,7 @@ export default function Home() {
           display: flex;
           flex-direction: column;
           gap: 28px;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .about-copy h2 {
@@ -1194,11 +1195,11 @@ export default function Home() {
           font-size: clamp(36px, 4.8vw, 68px);
           line-height: 1.08;
           font-weight: 400;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .about-copy h2 em {
-          color: #8b713d;
+          color: #8c7344;
           font-style: italic;
         }
 
@@ -1206,23 +1207,23 @@ export default function Home() {
           margin: 0;
           font-size: 17px;
           line-height: 1.7;
-          color: #23352d;
+          color: #3d5047;
         }
 
         .about-create {
           border-left: 2px solid #9e8651;
           padding-left: 20px;
-          color: #23352d;
+          color: #3d5047;
         }
 
         .create-lead {
           font-weight: 700;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .create-emphasis {
           font-style: italic;
-          color: #17251f;
+          color: #2f4139;
           text-decoration: underline;
           text-decoration-color: rgba(158, 134, 81, 0.65);
           text-underline-offset: 4px;
@@ -1283,7 +1284,7 @@ export default function Home() {
           display: flex;
           flex-direction: column;
           gap: 44px;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .bring-intro {
@@ -1292,7 +1293,7 @@ export default function Home() {
           font-size: clamp(32px, 4vw, 54px);
           line-height: 1.12;
           font-weight: 400;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .bring-list {
@@ -1306,18 +1307,18 @@ export default function Home() {
           align-items: baseline;
           gap: 24px;
           padding: 26px 0;
-          border-top: 1px solid rgba(23, 37, 31, 0.16);
-          color: #17251f;
+          border-top: 1px solid rgba(47, 65, 57, 0.16);
+          color: #2f4139;
         }
 
         .bring-item:last-child {
-          border-bottom: 1px solid rgba(23, 37, 31, 0.16);
+          border-bottom: 1px solid rgba(47, 65, 57, 0.16);
         }
 
         .bring-item span {
           font-size: 12px;
           letter-spacing: 0.18em;
-          color: #8b713d;
+          color: #8c7344;
           font-weight: 700;
         }
 
@@ -1326,14 +1327,14 @@ export default function Home() {
           font-size: clamp(20px, 2.2vw, 28px);
           font-weight: 400;
           letter-spacing: 0.02em;
-          color: #17251f;
+          color: #2f4139;
         }
 
         .bring-item p {
           margin: 0;
           font-size: 15.5px;
           line-height: 1.6;
-          color: #24362e;
+          color: #3d5047;
         }
 
         /* =========================================================
@@ -1355,12 +1356,13 @@ export default function Home() {
 
         .transition-number {
           position: absolute;
-          top: 40px;
+          top: 36px;
           right: 6vw;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(48px, 6vw, 88px);
+          font-size: clamp(22px, 2.2vw, 32px);
+          letter-spacing: 0.16em;
           line-height: 1;
-          color: rgba(229, 222, 213, 0.14);
+          color: rgba(214, 179, 106, 0.42);
         }
 
         .selected-work-column {
@@ -1606,7 +1608,7 @@ export default function Home() {
           height: 34px;
           border-radius: 50%;
           background: #d6b36a;
-          color: #17251f;
+          color: #2f4139;
           display: inline-flex;
           align-items: center;
           justify-content: center;
