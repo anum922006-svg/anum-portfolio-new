@@ -698,19 +698,21 @@ export default function Home() {
       <section id="selected-work" className="work-transition">
         <div className="transition-number">05</div>
 
-        <div className="transition-title">
-          <span>SELECTED</span>
+        <div className="selected-work-column">
+          <div className="transition-title">
+            <span>SELECTED</span>
 
-          <em>WORK.</em>
+            <em>WORK.</em>
+          </div>
+
+          <div className="transition-line" />
+
+          <p>
+            Scroll down to explore each project showcase — tap any screen to play
+            its motion sequence, or open the campaign posts archive beneath each
+            piece.
+          </p>
         </div>
-
-        <div className="transition-line" />
-
-        <p>
-          Scroll down to explore each project showcase — tap any screen to play
-          its motion sequence, or open the campaign posts archive beneath each
-          piece.
-        </p>
       </section>
 
       <ElevateProject />
@@ -1137,7 +1139,12 @@ export default function Home() {
 
         .section-dark {
           position: relative;
-          background: #131715;
+          background: radial-gradient(
+              circle at 68% 36%,
+              rgba(158, 134, 81, 0.11),
+              transparent 42%
+            ),
+            linear-gradient(155deg, #131815 0%, #1b2420 55%, #111513 100%);
           color: #e5ded5;
           padding: 115px 7vw;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
@@ -1338,7 +1345,12 @@ export default function Home() {
 
         .work-transition {
           position: relative;
-          background: #131715;
+          background: radial-gradient(
+              circle at 72% 40%,
+              rgba(158, 134, 81, 0.12),
+              transparent 42%
+            ),
+            linear-gradient(155deg, #131815 0%, #1a231f 55%, #101412 100%);
           color: #e5ded5;
           padding: 110px 7vw 80px;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
@@ -1355,6 +1367,11 @@ export default function Home() {
           line-height: 1;
           letter-spacing: 0.24em;
           margin-bottom: 0;
+        }
+
+        .selected-work-column {
+          width: 100%;
+          max-width: none;
         }
 
         .transition-title {
@@ -1385,7 +1402,7 @@ export default function Home() {
 
         .work-transition p {
           margin: 0;
-          max-width: 720px;
+          max-width: none;
           font-size: 15.5px;
           line-height: 1.65;
           color: rgba(229, 222, 213, 0.78);
