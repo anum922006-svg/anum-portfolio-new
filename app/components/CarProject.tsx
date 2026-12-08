@@ -1,12 +1,45 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Image as ImageIcon, Touchpad, X } from "lucide-react";
+import { Image as ImageIcon, Touchpad, X, Maximize2 } from "lucide-react";
+
+interface CarPostItem {
+  id: string;
+  postNumber: string;
+  imageSrc: string;
+  title: string;
+  clientPitch: string;
+  valueAngle: string;
+}
+
+const CAR_CAMPAIGN_POSTS: CarPostItem[] = [
+  {
+    id: "post-01",
+    postNumber: "POST 01",
+    imageSrc: encodeURI("/projects/Car campaign/car images/image 1.jpeg"),
+    title: "Showroom Presence & Precision Framing",
+    clientPitch:
+      "Built for automotive brands and dealerships that want every launch visual to feel high-budget, razor-sharp, and unmistakably premium on social feeds.",
+    valueAngle:
+      "Captures sculpted bodywork, dramatic studio lighting, and instant visual authority that turns scrollers into serious inquiries.",
+  },
+  {
+    id: "post-02",
+    postNumber: "POST 02",
+    imageSrc: encodeURI("/projects/Car campaign/car images/image 2.jpeg"),
+    title: "Performance Callouts That Sell Engineering",
+    clientPitch:
+      "Turns raw specs—3.0L TwinPower Turbo inline-six, 523 HP, and 479 lb-ft—into clean architectural callouts viewers immediately understand and trust.",
+    valueAngle:
+      "Pairs atmospheric garage lighting with clear performance highlights so enthusiasts and buyers grasp capability at a glance.",
+  },
+];
 
 export default function CarProject() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
+  const [expandedPost, setExpandedPost] = useState<CarPostItem | null>(null);
 
   const toggleVideoPlay = () => {
     const video = videoRef.current;
@@ -40,9 +73,9 @@ export default function CarProject() {
           </div>
         </div>
 
-        {/* Touch-to-Play Video + Spec Callout Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-          <div className="lg:col-span-8">
+        {/* Full-Cover Video + Spec Callout Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+          <div className="lg:col-span-8 flex flex-col">
             <div
               onClick={toggleVideoPlay}
               role="button"
@@ -54,7 +87,7 @@ export default function CarProject() {
                   toggleVideoPlay();
                 }
               }}
-              className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none touch-manipulation"
+              className="relative w-full h-[320px] sm:h-[420px] lg:h-[460px] overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none touch-manipulation"
             >
               <video
                 ref={videoRef}
@@ -66,7 +99,7 @@ export default function CarProject() {
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onEnded={() => setIsPlaying(false)}
-                className="w-full h-auto max-h-[68vh] object-contain mx-auto block"
+                className="w-full h-full object-cover object-center block"
               />
             </div>
 
@@ -122,43 +155,95 @@ export default function CarProject() {
           <button
             type="button"
             onClick={() => setPostOpen((prev) => !prev)}
-            aria-label="Toggle BMW M4 campaign post"
+            aria-label="Toggle BMW M4 campaign posts"
             aria-expanded={postOpen}
             className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-full border border-[#C5A467]/60 bg-[#C5A467]/15 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F5EFE4] hover:bg-[#C5A467]/25 transition touch-manipulation cursor-pointer"
           >
             <ImageIcon className="w-4 h-4 text-[#C5A467] shrink-0" aria-hidden="true" />
-            <span>{postOpen ? "Hide Post" : "Campaign Post"}</span>
+            <span>{postOpen ? "Hide Posts" : "Campaign Posts"}</span>
           </button>
         </div>
+
+        {/* Lumine-Style Campaign Post Cards (Image 1 & Image 2) */}
+        {postOpen && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            {CAR_CAMPAIGN_POSTS.map((post) => (
+              <article
+                key={post.id}
+                className="group rounded-2xl border border-[#E5DED5]/15 bg-[#181E22]/90 overflow-hidden flex flex-col justify-between shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+              >
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedPost(post)}
+                    aria-label={`Expand ${post.title}`}
+                    className="relative w-full h-[300px] sm:h-[360px] overflow-hidden bg-[#0B0E10] block text-left cursor-pointer touch-manipulation"
+                  >
+                    <img
+                      src={post.imageSrc}
+                      alt={post.title}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#111815]/85 border border-[#E5DED5]/20 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#F2ECE2]">
+                      <Maximize2 className="w-3 h-3 text-[#C5A467]" />
+                      <span>Tap to Expand</span>
+                    </span>
+                  </button>
+
+                  <div className="p-5 sm:p-6 space-y-3">
+                    <div className="flex items-center justify-between text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A467]">
+                      <span>{post.postNumber}</span>
+                      <span>CLIENT CAMPAIGN VALUE</span>
+                    </div>
+
+                    <h3 className="font-serif text-xl sm:text-2xl text-[#F5F0E6]">
+                      {post.title}
+                    </h3>
+
+                    <p className="text-sm leading-relaxed text-[#E5DED5]/85">
+                      {post.clientPitch}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-[#E5DED5]/10">
+                  <p className="text-xs leading-relaxed text-[#C5A467]/95">
+                    {post.valueAngle}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Controllable Campaign Post Modal */}
-      {postOpen && (
+      {/* Expanded Post Lightbox Modal */}
+      {expandedPost && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="BMW M4 Campaign Post"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-8 backdrop-blur-sm"
+          aria-label={expandedPost.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-8 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setPostOpen(false);
+            if (e.target === e.currentTarget) setExpandedPost(null);
           }}
         >
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-4 sm:p-6 text-[#E5DED5]">
-            <div className="flex items-center justify-between border-b border-[#E5DED5]/15 pb-4 mb-5">
+          <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-4 sm:p-6 text-[#E5DED5]">
+            <div className="flex items-start justify-between gap-4 border-b border-[#E5DED5]/15 pb-4 mb-5">
               <div>
                 <span className="text-[10px] tracking-[0.22em] uppercase text-[#C5A467]">
-                  CAMPAIGN POST • 2025 M4 COMPETITION
+                  {expandedPost.postNumber} • 2025 M4 COMPETITION
                 </span>
                 <h3 className="font-serif text-xl sm:text-2xl text-[#F5EFE4] mt-1">
-                  BMW M4 Editorial Visual
+                  {expandedPost.title}
                 </h3>
               </div>
 
               <button
                 type="button"
-                onClick={() => setPostOpen(false)}
-                aria-label="Close campaign post"
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full border border-[#E5DED5]/20 p-2 text-[#E5DED5]/80 hover:text-white hover:border-[#C5A467] touch-manipulation cursor-pointer"
+                onClick={() => setExpandedPost(null)}
+                aria-label="Close expanded post"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full border border-[#E5DED5]/20 p-2 text-[#E5DED5]/80 hover:text-white hover:border-[#C5A467] touch-manipulation cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -166,11 +251,16 @@ export default function CarProject() {
 
             <figure className="overflow-hidden rounded-xl border border-[#E5DED5]/15 bg-[#0E1215]">
               <img
-                src={encodeURI("/projects/Car campaign/car images/image 1.jpeg")}
-                alt="2025 BMW M4 Competition G82 LCI Campaign Post"
-                className="w-full h-auto max-h-[65vh] object-contain mx-auto block"
+                src={expandedPost.imageSrc}
+                alt={expandedPost.title}
+                className="w-full h-auto max-h-[58vh] object-contain mx-auto block"
               />
             </figure>
+
+            <div className="mt-4 space-y-2 text-sm leading-relaxed text-[#E5DED5]/85">
+              <p>{expandedPost.clientPitch}</p>
+              <p className="text-xs text-[#C5A467]">{expandedPost.valueAngle}</p>
+            </div>
           </div>
         </div>
       )}
