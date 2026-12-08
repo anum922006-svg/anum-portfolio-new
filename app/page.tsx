@@ -699,19 +699,23 @@ export default function Home() {
         <div className="transition-number">05</div>
 
         <div className="selected-work-column">
-          <div className="transition-title">
-            <span>SELECTED</span>
+          <div className="selected-work-header">
+            <div className="transition-title">
+              <span>SELECTED</span>
 
-            <em>WORK.</em>
+              <em>WORK.</em>
+            </div>
+
+            <div className="selected-work-meta">
+              <div className="transition-line" />
+
+              <p>
+                Scroll down to explore each project showcase — tap any screen to play
+                its motion sequence, or open the campaign posts archive beneath each
+                piece.
+              </p>
+            </div>
           </div>
-
-          <div className="transition-line" />
-
-          <p>
-            Scroll down to explore each project showcase — tap any screen to play
-            its motion sequence, or open the campaign posts archive beneath each
-            piece.
-          </p>
         </div>
       </section>
 
@@ -1374,6 +1378,19 @@ export default function Home() {
           max-width: none;
         }
 
+        .selected-work-header {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 32px 48px;
+        }
+
+        .selected-work-meta {
+          flex: 1 1 360px;
+          max-width: 560px;
+        }
+
         .transition-title {
           font-family: Georgia, "Times New Roman", serif;
           font-size: clamp(48px, 7vw, 104px);
@@ -1397,7 +1414,7 @@ export default function Home() {
           width: 110px;
           height: 1px;
           background: #d6b36a;
-          margin: 30px 0 22px;
+          margin: 0 0 22px;
         }
 
         .work-transition p {
