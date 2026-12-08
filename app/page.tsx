@@ -654,12 +654,12 @@ export default function Home() {
           <div className="section-label">WHAT I BRING</div>
 
           <div className="bring-content">
-            <p className="bring-intro">
+            <h2 className="bring-intro">
               A combination of strategic thinking and visual execution.
-            </p>
+            </h2>
 
             <div className="bring-list">
-              <div className="bring-item bring-item--clarity">
+              <div className="bring-item">
                 <span>01</span>
 
                 <strong>CLARITY</strong>
@@ -667,7 +667,7 @@ export default function Home() {
                 <p>Turning complex ideas into clear visual communication.</p>
               </div>
 
-              <div className="bring-item bring-item--strategy">
+              <div className="bring-item">
                 <span>02</span>
 
                 <strong>STRATEGY</strong>
@@ -675,7 +675,7 @@ export default function Home() {
                 <p>Designing with the objective and audience in mind.</p>
               </div>
 
-              <div className="bring-item bring-item--storytelling">
+              <div className="bring-item">
                 <span>03</span>
 
                 <strong>VISUAL STORYTELLING</strong>
@@ -683,7 +683,7 @@ export default function Home() {
                 <p>Creating visuals that guide, communicate and connect.</p>
               </div>
 
-              <div className="bring-item bring-item--detail">
+              <div className="bring-item">
                 <span>04</span>
 
                 <strong>DETAIL</strong>
@@ -1128,6 +1128,7 @@ export default function Home() {
         }
 
         .section-light {
+          position: relative;
           background: #e5ded5;
           color: #111815;
           padding: 115px 7vw;
@@ -1135,6 +1136,7 @@ export default function Home() {
         }
 
         .section-dark {
+          position: relative;
           background: #111815;
           color: #e5ded5;
           padding: 115px 7vw;
@@ -1142,11 +1144,15 @@ export default function Home() {
         }
 
         .section-number {
+          position: absolute;
+          top: 36px;
+          right: 7vw;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(42px, 5vw, 72px);
+          font-size: clamp(28px, 3vw, 44px);
           line-height: 1;
-          color: #9e8651;
-          margin-bottom: 24px;
+          color: rgba(158, 134, 81, 0.45);
+          letter-spacing: 0.08em;
+          margin-bottom: 0;
         }
 
         .section-grid {
@@ -1192,38 +1198,36 @@ export default function Home() {
         }
 
         .about-create {
-          padding: 20px 24px;
-          border-radius: 16px;
-          border: 1px solid rgba(138, 112, 61, 0.35);
-          background: linear-gradient(
-            135deg,
-            rgba(255, 252, 247, 0.85) 0%,
-            rgba(214, 179, 106, 0.14) 100%
-          );
-          box-shadow: 0 12px 32px rgba(17, 24, 21, 0.06);
+          border-left: 2px solid #9e8651;
+          padding-left: 18px;
+          background: transparent;
+          border-top: 0;
+          border-right: 0;
+          border-bottom: 0;
+          border-radius: 0;
+          box-shadow: none;
         }
 
         .create-lead {
-          display: inline-block;
-          font-weight: 700;
-          color: #182b24;
-          background: rgba(214, 179, 106, 0.28);
-          padding: 2px 10px;
-          border-radius: 999px;
-          margin-right: 4px;
+          font-style: italic;
+          font-weight: 600;
+          color: #8a703d;
+          background: transparent;
+          padding: 0;
+          border-radius: 0;
+          margin-right: 0;
         }
 
         .create-emphasis {
           font-style: italic;
-          font-weight: 600;
+          font-weight: 400;
           color: #182b24;
-          background: linear-gradient(
-            to top,
-            rgba(214, 179, 106, 0.34) 45%,
-            transparent 45%
-          );
-          padding: 0 3px;
-          border-radius: 3px;
+          text-decoration: underline;
+          text-decoration-color: rgba(138, 112, 61, 0.55);
+          text-underline-offset: 3px;
+          background: transparent;
+          padding: 0;
+          border-radius: 0;
         }
 
         .approach-card {
@@ -1276,119 +1280,63 @@ export default function Home() {
 
         .bring-content {
           color: #111815;
+          max-width: 820px;
         }
 
         .bring-intro {
-          margin: 0 0 36px;
-          font-size: 18px;
-          line-height: 1.6;
-          color: #1c2420;
-          max-width: 640px;
+          margin: 0 0 40px;
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: clamp(30px, 3.8vw, 52px);
+          line-height: 1.12;
+          letter-spacing: -0.02em;
+          font-weight: 400;
+          color: #111815;
+          max-width: 720px;
         }
 
         .bring-list {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+          border-top: 1px solid rgba(17, 24, 21, 0.14);
         }
 
         .bring-item {
-          border-radius: 18px;
-          border: 1px solid rgba(138, 109, 54, 0.24);
-          background: linear-gradient(
-            155deg,
-            rgba(255, 252, 246, 0.86) 0%,
-            rgba(229, 222, 213, 0.72) 100%
-          );
-          padding: 26px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          box-shadow: 0 10px 28px rgba(17, 24, 21, 0.05);
+          display: grid;
+          grid-template-columns: 56px 240px 1fr;
+          align-items: baseline;
+          gap: 20px;
+          padding: 28px 0;
+          border-bottom: 1px solid rgba(17, 24, 21, 0.14);
+          background: transparent;
+          border-radius: 0;
+          box-shadow: none;
         }
 
         .bring-item span {
-          font-size: 11px;
-          letter-spacing: 0.22em;
-          font-weight: 700;
-          color: #9e8651;
+          font-size: 12px;
+          letter-spacing: 0.18em;
+          font-weight: 600;
+          color: #8a703d;
         }
 
         .bring-item strong {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 22px;
+          font-size: clamp(20px, 2.2vw, 28px);
+          font-weight: 400;
           letter-spacing: 0.02em;
-          color: #182b24;
+          color: #111815;
         }
 
         .bring-item p {
           margin: 0;
-          font-size: 14.5px;
+          font-size: 15px;
           line-height: 1.6;
-          color: #24302a;
-        }
-
-        .bring-item--clarity {
-          background: linear-gradient(
-            150deg,
-            rgba(255, 252, 246, 0.92) 0%,
-            rgba(214, 179, 106, 0.16) 100%
-          );
-          border-color: rgba(158, 134, 81, 0.34);
-        }
-        .bring-item--clarity span {
-          color: #9e8651;
-        }
-        .bring-item--clarity strong {
-          color: #7c5f28;
-        }
-
-        .bring-item--strategy {
-          background: linear-gradient(
-            150deg,
-            rgba(249, 251, 249, 0.92) 0%,
-            rgba(28, 45, 39, 0.12) 100%
-          );
-          border-color: rgba(28, 45, 39, 0.26);
-        }
-        .bring-item--strategy span {
-          color: #8a703d;
-        }
-        .bring-item--strategy strong {
-          color: #162922;
-        }
-
-        .bring-item--storytelling {
-          background: linear-gradient(
-            150deg,
-            rgba(255, 251, 244, 0.92) 0%,
-            rgba(158, 134, 81, 0.22) 100%
-          );
-          border-color: rgba(138, 109, 54, 0.38);
-        }
-        .bring-item--storytelling span {
-          color: #8a6d36;
-        }
-        .bring-item--storytelling strong {
-          color: #6b4f1d;
-        }
-
-        .bring-item--detail {
-          background: linear-gradient(
-            150deg,
-            rgba(247, 249, 247, 0.92) 0%,
-            rgba(17, 24, 21, 0.1) 100%
-          );
-          border-color: rgba(17, 24, 21, 0.24);
-        }
-        .bring-item--detail span {
-          color: #9e8651;
-        }
-        .bring-item--detail strong {
-          color: #111815;
+          color: #3a443f;
         }
 
         .work-transition {
+          position: relative;
           background: #141d19;
           color: #e5ded5;
           padding: 110px 7vw 80px;
@@ -1396,11 +1344,15 @@ export default function Home() {
         }
 
         .transition-number {
+          position: absolute;
+          top: 36px;
+          right: 7vw;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(42px, 5vw, 72px);
-          color: #9e8651;
+          font-size: clamp(28px, 3vw, 44px);
+          color: rgba(158, 134, 81, 0.45);
           line-height: 1;
-          margin-bottom: 18px;
+          letter-spacing: 0.08em;
+          margin-bottom: 0;
         }
 
         .transition-title {
@@ -1649,9 +1601,13 @@ export default function Home() {
 
         @media (max-width: 900px) {
           .section-grid,
-          .bring-list,
           .closing-grid {
             grid-template-columns: 1fr;
+          }
+
+          .bring-item {
+            grid-template-columns: 1fr;
+            gap: 8px;
           }
         }
       `}</style>
