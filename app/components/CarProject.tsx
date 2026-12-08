@@ -68,9 +68,9 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
   return (
     <section className="m4-section" aria-label="BMW M4 Competition">
-      <div className="m4-container">
-        <div className="m4-header">
-          <div className="m4-title-group">
+      <div className="m4-card">
+        <div className="m4-top">
+          <div className="m4-heading">
             <span className="m4-kicker">05 / AUTOMOTIVE CAMPAIGN</span>
             <h3>
               BMW M4 <em>COMPETITION</em>
@@ -83,24 +83,24 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           <button
             type="button"
-            className="m4-play-pill"
+            className="m4-play-btn"
             onClick={handleTogglePlay}
           >
             {isPlaying ? (
               <>
-                <Pause size={12} strokeWidth={2} aria-hidden="true" />
+                <Pause size={11} strokeWidth={2} aria-hidden="true" />
                 <span>PAUSE</span>
               </>
             ) : (
               <>
-                <Play size={12} strokeWidth={2} aria-hidden="true" />
+                <Play size={11} strokeWidth={2} aria-hidden="true" />
                 <span>TOUCH SCREEN TO PLAY</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="m4-stage" onClick={handleTogglePlay}>
+        <div className="m4-frame" onClick={handleTogglePlay}>
           {!hasMediaError ? (
             <video
               ref={videoRef}
@@ -119,7 +119,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
               className="m4-video"
             />
           ) : (
-            <div className="m4-fallback">
+            <div className="m4-placeholder">
               <span>{activeVideo.label}</span>
               <strong>{activeVideo.title}</strong>
               <small>{activeVideo.subtitle}</small>
@@ -139,110 +139,110 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
                 onClick={() => handleSelectVideo(index)}
                 className={`m4-tab ${active ? "is-active" : ""}`}
               >
-                <span className="m4-tab-num">{video.label}</span>
-                <strong className="m4-tab-title">{video.title}</strong>
+                <span className="m4-tab-label">{video.label}</span>
+                <strong className="m4-tab-name">{video.title}</strong>
               </button>
             );
           })}
         </div>
 
-        <div className="m4-footer-action">
+        <div className="m4-bottom">
           <button
             type="button"
             onClick={onExplorePosts}
-            className="m4-posts-btn"
+            className="m4-archive-btn"
           >
-            <Film size={14} strokeWidth={1.9} className="m4-btn-icon" aria-hidden="true" />
+            <Film size={13} strokeWidth={1.9} className="m4-icon" aria-hidden="true" />
             <span>EXPLORE THE CAMPAIGN POSTS</span>
-            <ArrowUpRight size={14} strokeWidth={2} className="m4-btn-icon" aria-hidden="true" />
+            <ArrowUpRight size={13} strokeWidth={2} className="m4-icon" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <style jsx>{`
         .m4-section {
-          padding: 88px 7vw;
+          padding: 64px 24px;
           background: radial-gradient(
-              circle at 72% 24%,
+              circle at 70% 25%,
               rgba(195, 205, 216, 0.08),
-              transparent 48%
+              transparent 50%
             ),
             linear-gradient(155deg, #16181c 0%, #202429 52%, #121417 100%);
           color: #e6e8eb;
           border-top: 1px solid rgba(230, 232, 235, 0.1);
         }
 
-        .m4-container {
-          max-width: 1120px;
+        .m4-card {
+          max-width: 680px;
           margin: 0 auto;
         }
 
-        .m4-header {
+        .m4-top {
           display: flex;
           flex-wrap: wrap;
           align-items: flex-end;
           justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 24px;
+          gap: 14px;
+          margin-bottom: 16px;
         }
 
         .m4-kicker {
           display: block;
-          font-size: 10px;
-          letter-spacing: 0.22em;
+          font-size: 9.5px;
+          letter-spacing: 0.2em;
           text-transform: uppercase;
           color: #a9b3be;
-          margin-bottom: 8px;
+          margin-bottom: 6px;
         }
 
-        .m4-title-group h3 {
-          margin: 0 0 8px;
+        .m4-heading h3 {
+          margin: 0 0 5px;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(28px, 3.6vw, 44px);
+          font-size: clamp(22px, 2.5vw, 30px);
           font-weight: 400;
-          letter-spacing: -0.015em;
+          letter-spacing: -0.01em;
           text-transform: uppercase;
           color: #f3f5f7;
         }
 
-        .m4-title-group h3 em {
+        .m4-heading h3 em {
           font-style: italic;
           color: #bcc6d1;
         }
 
-        .m4-title-group p {
+        .m4-heading p {
           margin: 0;
-          max-width: 640px;
-          font-size: 14px;
-          line-height: 1.55;
+          max-width: 480px;
+          font-size: 12.5px;
+          line-height: 1.5;
           color: rgba(230, 232, 235, 0.72);
         }
 
-        .m4-play-pill {
+        .m4-play-btn {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 10px 16px;
+          gap: 7px;
+          padding: 8px 14px;
           border-radius: 999px;
           border: 1px solid rgba(230, 232, 235, 0.2);
           background: rgba(34, 38, 43, 0.72);
           color: #e6e8eb;
-          font-size: 10px;
+          font-size: 9.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           cursor: pointer;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-play-pill:hover {
+        .m4-play-btn:hover {
           border-color: rgba(196, 206, 217, 0.7);
           background: rgba(196, 206, 217, 0.14);
         }
 
-        .m4-stage {
+        .m4-frame {
           width: 100%;
           aspect-ratio: 16 / 9;
-          border-radius: 16px;
+          border-radius: 14px;
           overflow: hidden;
           border: 1px solid rgba(230, 232, 235, 0.14);
           background: #101215;
@@ -256,15 +256,15 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           object-fit: cover;
         }
 
-        .m4-fallback {
+        .m4-placeholder {
           width: 100%;
           height: 100%;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 6px;
-          padding: 20px;
+          gap: 5px;
+          padding: 16px;
           text-align: center;
           background: radial-gradient(
               circle at 50% 45%,
@@ -274,43 +274,43 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             #101215;
         }
 
-        .m4-fallback span {
-          font-size: 10px;
+        .m4-placeholder span {
+          font-size: 9px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: #b8c2cd;
         }
 
-        .m4-fallback strong {
+        .m4-placeholder strong {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 20px;
+          font-size: 16px;
           font-weight: 400;
           color: #f3f5f7;
         }
 
-        .m4-fallback small {
-          font-size: 12.5px;
+        .m4-placeholder small {
+          font-size: 11.5px;
           color: rgba(230, 232, 235, 0.65);
         }
 
         .m4-tabs {
-          margin-top: 14px;
+          margin-top: 10px;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
+          gap: 8px;
         }
 
         .m4-tab {
           text-align: left;
-          padding: 13px 15px;
-          border-radius: 12px;
+          padding: 10px 12px;
+          border-radius: 10px;
           border: 1px solid rgba(230, 232, 235, 0.14);
           background: rgba(34, 38, 43, 0.68);
           color: #f3f5f7;
           cursor: pointer;
           display: flex;
           flex-direction: column;
-          gap: 4px;
+          gap: 2px;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
@@ -319,50 +319,50 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           background: rgba(196, 206, 217, 0.14);
         }
 
-        .m4-tab-num {
-          font-size: 9.5px;
+        .m4-tab-label {
+          font-size: 8.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: #b8c2cd;
         }
 
-        .m4-tab-title {
+        .m4-tab-name {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 14px;
+          font-size: 12.5px;
           font-weight: 400;
           color: #f3f5f7;
         }
 
-        .m4-footer-action {
-          margin-top: 18px;
+        .m4-bottom {
+          margin-top: 14px;
         }
 
-        .m4-posts-btn {
+        .m4-archive-btn {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          padding: 11px 19px;
+          gap: 9px;
+          padding: 10px 17px;
           border-radius: 999px;
           border: 1px solid rgba(230, 232, 235, 0.2);
           background: rgba(34, 38, 43, 0.8);
           color: #f3f5f7;
-          font-size: 10.5px;
+          font-size: 10px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           cursor: pointer;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-posts-btn:hover {
+        .m4-archive-btn:hover {
           border-color: rgba(196, 206, 217, 0.75);
           background: rgba(196, 206, 217, 0.15);
         }
 
-        .m4-btn-icon {
+        .m4-icon {
           color: #c4ced9;
         }
 
-        @media (max-width: 820px) {
+        @media (max-width: 640px) {
           .m4-tabs {
             grid-template-columns: 1fr;
           }
