@@ -24,7 +24,7 @@ export interface CarVideoItem {
 const POST_01: CarPostItem = {
   id: "m4-post-01",
   indexLabel: "POST 01",
-  title: "BMW M4 Competition — Spec & Callout Visual",
+  title: "BMW M4 Competition — Spec & Callout Post",
   caption: "Campaign still paired with performance highlights, engineering callouts, and launch framing.",
   src: "/projects/Car%20campaign/car%20images/image%201.jpeg",
 };
@@ -32,7 +32,7 @@ const POST_01: CarPostItem = {
 const POST_02: CarPostItem = {
   id: "m4-post-02",
   indexLabel: "POST 02",
-  title: "BMW M4 Competition — Brooklyn Grey Studio Visual",
+  title: "BMW M4 Competition — Brooklyn Grey Studio Post",
   caption: "Campaign still paired with the studio showcase and metallic finish presentation.",
   src: "/projects/Car%20campaign/car%20images/image%202.jpeg",
 };
@@ -81,11 +81,11 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
   const [videoRatio, setVideoRatio] = useState<number>(16 / 9);
   const [shouldPreload, setShouldPreload] = useState<boolean>(false);
   const [postsViewOpen, setPostsViewOpen] = useState<boolean>(false);
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
   const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
 
   const activeVideo = VIDEOS[activeIndex] ?? VIDEOS[0];
-  const currentRelatedPosts = activeVideo.relatedPosts;
+  const visiblePosts = activeVideo.relatedPosts;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -179,7 +179,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
   const handleSelectVideo = (index: number) => {
     setActiveIndex(index);
-    setSelectedPostId(null);
+    setFocusedPostId(null);
   };
 
   const handleOpenPosts = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -189,7 +189,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
     if (video && !video.paused) {
       video.pause();
     }
-    setSelectedPostId(null);
+    setFocusedPostId(null);
     setPostsViewOpen(true);
     onExplorePosts?.();
   };
@@ -197,7 +197,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
   const handleBackToVideo = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setSelectedPostId(null);
+    setFocusedPostId(null);
     setPostsViewOpen(false);
   };
 
@@ -320,23 +320,22 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
       {postsViewOpen && (
         <div
-          className="m4-posts-overlay"
+          className="posts-modal-backdrop"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="m4-posts-sheet">
-            <div className="m4-posts-top">
-              <div className="m4-posts-titles">
-                <span className="m4-posts-kicker">
+          <div className="posts-sheet">
+            <div className="posts-sheet-top">
+              <div className="posts-sheet-titles">
+                <span className="posts-sheet-kicker">
                   05 / {activeVideo.label} — {activeVideo.title}
                 </span>
-                <h3 className="m4-posts-heading">
+                <h3 className="posts-sheet-heading">
                   CAMPAIGN <em>POSTS</em>
                 </h3>
               </div>
-
               <button
                 type="button"
-                className="m4-back-to-video-btn"
+                className="posts-sheet-back"
                 onClick={handleBackToVideo}
               >
                 <ArrowLeft size={14} aria-hidden="true" />
@@ -344,53 +343,53 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
               </button>
             </div>
 
-            <div className="m4-posts-grid">
-              {currentRelatedPosts.map((post) => {
-                const isFocused = selectedPostId === post.id;
+            <div className="posts-cards-list">
+              {visiblePosts.map((post) => {
+                const isExpanded = focusedPostId === post.id;
                 return (
                   <article
                     key={post.id}
-                    className={`m4-post-card ${isFocused ? "is-focused" : ""}`}
-                    onClick={() =>
-                      setSelectedPostId((prev) => (prev === post.id ? null : post.id))
-                    }
+                    className={`editorial-post-card ${isExpanded ? "is-expanded" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFocusedPostId((prev) => (prev === post.id ? null : post.id));
+                    }}
                   >
-                    <div className="m4-post-frame">
+                    <div className="editorial-post-frame">
                       {missingImages[post.id] ? (
-                        <div className="m4-post-fallback">
+                        <div className="post-fallback">
                           Image not found at <code>{post.src}</code>
                         </div>
                       ) : (
                         <img
                           src={post.src}
                           alt={post.title}
-                          className={`m4-post-img ${isFocused ? "is-zoomed" : ""}`}
+                          className={`editorial-post-img ${isExpanded ? "is-expanded" : ""}`}
                           onError={() =>
                             setMissingImages((prev) => ({ ...prev, [post.id]: true }))
                           }
                         />
                       )}
                     </div>
-
-                    <div className="m4-post-body">
-                      <div className="m4-post-meta">
-                        <span className="m4-post-num">{post.indexLabel}</span>
-                        <span className="m4-post-hint">
-                          {isFocused ? "STANDARD SIZE" : "TAP TO FOCUS"}
+                    <div className="editorial-post-body">
+                      <div className="editorial-post-top">
+                        <span className="editorial-post-num">{post.indexLabel}</span>
+                        <span className="editorial-post-hint">
+                          {isExpanded ? "STANDARD VIEW" : "TAP TO EXPAND"}
                         </span>
                       </div>
-                      <h4 className="m4-post-title">{post.title}</h4>
-                      <p className="m4-post-caption">{post.caption}</p>
+                      <h4 className="editorial-post-title">{post.title}</h4>
+                      <p className="editorial-post-caption">{post.caption}</p>
                     </div>
                   </article>
                 );
               })}
             </div>
 
-            <div className="m4-posts-bottom">
+            <div className="posts-sheet-bottom">
               <button
                 type="button"
-                className="m4-back-to-video-btn"
+                className="posts-sheet-back"
                 onClick={handleBackToVideo}
               >
                 <ArrowLeft size={14} aria-hidden="true" />
@@ -673,21 +672,16 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           flex-shrink: 0;
         }
 
-        .m4-posts-overlay {
+        .posts-modal-backdrop {
           position: fixed;
           inset: 0;
           z-index: 80;
           overflow-y: auto;
-          background: radial-gradient(
-              circle at 72% 20%,
-              rgba(195, 205, 216, 0.1),
-              transparent 48%
-            ),
-            rgba(18, 20, 23, 0.97);
-          padding: 32px 24px 56px;
+          background: rgba(18, 20, 23, 0.96);
+          padding: 28px 20px 56px;
         }
 
-        .m4-posts-sheet {
+        .posts-sheet {
           max-width: 1080px;
           margin: 0 auto;
           display: flex;
@@ -695,7 +689,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           gap: 24px;
         }
 
-        .m4-posts-top {
+        .posts-sheet-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -705,20 +699,20 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           flex-wrap: wrap;
         }
 
-        .m4-posts-titles {
+        .posts-sheet-titles {
           display: flex;
           flex-direction: column;
           gap: 4px;
         }
 
-        .m4-posts-kicker {
+        .posts-sheet-kicker {
           font-size: 10px;
           letter-spacing: 0.22em;
           color: #a9b3be;
           text-transform: uppercase;
         }
 
-        .m4-posts-heading {
+        .posts-sheet-heading {
           margin: 0;
           font-family: Georgia, "Times New Roman", serif;
           font-size: clamp(24px, 3vw, 36px);
@@ -726,39 +720,32 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           color: #f3f5f7;
         }
 
-        .m4-posts-heading em {
+        .posts-sheet-heading em {
           color: #bcc6d1;
           font-style: italic;
         }
 
-        .m4-back-to-video-btn {
+        .posts-sheet-back {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 9px 16px;
+          padding: 9px 15px;
           border-radius: 999px;
-          border: 1px solid rgba(230, 232, 235, 0.24);
-          background: rgba(230, 232, 235, 0.08);
+          border: 1px solid rgba(230, 232, 235, 0.22);
+          background: rgba(230, 232, 235, 0.06);
           color: #f3f5f7;
           font-size: 11px;
           letter-spacing: 0.14em;
-          text-transform: uppercase;
           cursor: pointer;
-          transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-back-to-video-btn:hover {
-          border-color: rgba(196, 206, 217, 0.75);
-          background: rgba(196, 206, 217, 0.18);
-        }
-
-        .m4-posts-grid {
+        .posts-cards-list {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
           gap: 20px;
         }
 
-        .m4-post-card {
+        .editorial-post-card {
           background: #1c2025;
           border: 1px solid rgba(230, 232, 235, 0.12);
           border-radius: 16px;
@@ -769,17 +756,17 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           transition: transform 0.2s ease, border-color 0.2s ease;
         }
 
-        .m4-post-card:hover {
+        .editorial-post-card:hover {
           transform: translateY(-2px);
           border-color: rgba(196, 206, 217, 0.42);
         }
 
-        .m4-post-card.is-focused {
+        .editorial-post-card.is-expanded {
           grid-column: 1 / -1;
           border-color: rgba(196, 206, 217, 0.72);
         }
 
-        .m4-post-frame {
+        .editorial-post-frame {
           background: #0e1013;
           padding: 12px;
           border-bottom: 1px solid rgba(230, 232, 235, 0.08);
@@ -788,54 +775,54 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           justify-content: center;
         }
 
-        .m4-post-img {
+        .editorial-post-img {
           width: 100%;
           height: auto;
           display: block;
           border-radius: 10px;
         }
 
-        .m4-post-img.is-zoomed {
-          max-height: 72svh;
+        .editorial-post-img.is-expanded {
+          max-height: 74svh;
           width: auto;
           max-width: 100%;
           object-fit: contain;
         }
 
-        .m4-post-fallback {
+        .post-fallback {
           padding: 24px;
           font-size: 12px;
           color: rgba(230, 232, 235, 0.7);
           text-align: center;
         }
 
-        .m4-post-body {
+        .editorial-post-body {
           padding: 16px 18px 20px;
           display: flex;
           flex-direction: column;
           gap: 8px;
         }
 
-        .m4-post-meta {
+        .editorial-post-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
         }
 
-        .m4-post-num {
+        .editorial-post-num {
           font-size: 10px;
           letter-spacing: 0.2em;
           color: #bcc6d1;
         }
 
-        .m4-post-hint {
+        .editorial-post-hint {
           font-size: 10px;
           letter-spacing: 0.14em;
           color: rgba(230, 232, 235, 0.56);
         }
 
-        .m4-post-title {
+        .editorial-post-title {
           margin: 0;
           font-family: Georgia, "Times New Roman", serif;
           font-size: 18px;
@@ -844,14 +831,14 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           color: #f3f5f7;
         }
 
-        .m4-post-caption {
+        .editorial-post-caption {
           margin: 0;
           font-size: 13px;
           line-height: 1.55;
           color: rgba(230, 232, 235, 0.76);
         }
 
-        .m4-posts-bottom {
+        .posts-sheet-bottom {
           display: flex;
           justify-content: flex-start;
         }
@@ -916,16 +903,16 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             padding: 8px 14px 8px 8px;
           }
 
-          .m4-posts-overlay {
+          .posts-modal-backdrop {
             padding: 20px 14px 48px;
           }
 
-          .m4-posts-grid {
+          .posts-cards-list {
             grid-template-columns: 1fr;
-            gap: 16px;
+            gap: 18px;
           }
 
-          .m4-back-to-video-btn {
+          .posts-sheet-back {
             width: 100%;
             justify-content: center;
           }
