@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Sparkles, Layers, Film, X } from "lucide-react";
+import { Image as ImageIcon, X } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,32 +30,6 @@ const CALLOUT_BEATS = [
   },
 ];
 
-const SHOWCASE_VIDEOS = [
-  {
-    label: "Scroll Showcase (Callouts)",
-    src: "/projects/Car campaign/car videos/bmw showcase with callouts.mp4",
-  },
-  {
-    label: "Studio Showcase",
-    src: "/projects/Car campaign/car videos/BMW M4 Studio Showcase.mp4",
-  },
-  {
-    label: "3D Assembly Visual",
-    src: "/projects/Car campaign/car videos/Car assembly 3d visual.mp4",
-  },
-];
-
-const CAMPAIGN_STILLS = [
-  {
-    src: "/projects/Car campaign/car images/image 1.jpeg",
-    caption: "Editorial Poster & Campaign Frame 01 — Monochromatic M4 Study",
-  },
-  {
-    src: "/projects/Car campaign/car images/image 2.jpeg",
-    caption: "Editorial Poster & Campaign Frame 02 — Technical & Profile View",
-  },
-];
-
 export default function CarProject() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinWrapRef = useRef<HTMLDivElement>(null);
@@ -63,10 +37,7 @@ export default function CarProject() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   const [activeBeatIndex, setActiveBeatIndex] = useState(0);
-  const [archiveOpen, setArchiveOpen] = useState(false);
-  const [selectedArchiveVideo, setSelectedArchiveVideo] = useState(
-    SHOWCASE_VIDEOS[0].src
-  );
+  const [postOpen, setPostOpen] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -88,8 +59,6 @@ export default function CarProject() {
       duration = video.duration;
     }
     video.addEventListener("loadedmetadata", handleLoadedMetadata);
-
-    // Pause native playback so scroll position is the sole driver
     video.pause();
 
     const syncVideoTime = () => {
@@ -97,7 +66,7 @@ export default function CarProject() {
         try {
           video.currentTime = targetTime;
         } catch {
-          // Ignore seeking errors before buffer readiness
+          // Wait until frame buffer is ready
         }
       }
       rafId = requestAnimationFrame(syncVideoTime);
@@ -120,7 +89,10 @@ export default function CarProject() {
           }
 
           if (duration > 0) {
-            targetTime = THREE_CLAMP(p * duration, 0, Math.max(0, duration - 0.04));
+            targetTime = Math.min(
+              Math.max(p * duration, 0),
+              Math.max(0, duration - 0.04)
+            );
           }
 
           let beatIdx = 0;
@@ -154,7 +126,7 @@ export default function CarProject() {
         ref={pinWrapRef}
         className="relative min-h-screen w-full flex flex-col justify-between px-6 py-10 md:px-12 lg:px-20 max-w-7xl mx-auto"
       >
-        {/* Top Project Header */}
+        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E5DED5]/15 pb-6">
           <div>
             <span className="text-[11px] tracking-[0.24em] uppercase text-[#C5A467] block mb-2">
@@ -166,24 +138,25 @@ export default function CarProject() {
           </div>
 
           <p className="text-sm sm:text-base text-[#E5DED5]/80 max-w-md md:text-right">
-            Scroll-driven mechanical showcase—every scroll advances the callout film and reveals the car from engineering to launch.
+            Scroll-controlled callout showcase—scroll to advance the video and follow every detail of the M4.
           </p>
         </div>
 
-        {/* Center Stage: Scroll-Controlled Video + Live Callout Readout */}
+        {/* Scroll-Controlled Video + One-Line Callouts */}
         <div className="my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
             <div className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
               <video
                 ref={videoRef}
-                src={encodeURI("/projects/Car campaign/car videos/bmw showcase with callouts.mp4")}
+                src={encodeURI(
+                  "/projects/Car campaign/car videos/bmw showcase with callouts.mp4"
+                )}
                 muted
                 playsInline
                 preload="auto"
-                className="w-full aspect-video object-cover block"
+                className="w-full h-auto max-h-[68vh] object-contain mx-auto block"
               />
 
-              {/* Subtle Bottom Scroll Progress Bar */}
               <div className="h-1 w-full bg-[#E5DED5]/10">
                 <div
                   ref={progressBarRef}
@@ -198,7 +171,6 @@ export default function CarProject() {
             </div>
           </div>
 
-          {/* Right Column: One-Line Callout & Specs */}
           <div className="lg:col-span-4 flex flex-col justify-between gap-6 rounded-2xl border border-[#E5DED5]/15 bg-[#181E22]/90 p-6">
             <div>
               <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A467]">
@@ -226,111 +198,67 @@ export default function CarProject() {
           </div>
         </div>
 
-        {/* Bottom Trigger: Click Icon / Button to Open Campaign Posts & Extra Reels */}
+        {/* Bottom Bar: Click Icon / Button to Open/Close the Single Campaign Post */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
           <p className="text-xs sm:text-sm text-[#E5DED5]/75">
-            Engineered to command attention—scroll through the callouts or open the campaign posts archive.
+            Scroll through the callout film or click the post icon to view the campaign post.
           </p>
 
           <button
             type="button"
-            onClick={() => setArchiveOpen(true)}
-            aria-label="Open BMW M4 campaign posts and reels"
+            onClick={() => setPostOpen((prev) => !prev)}
+            aria-label="Toggle BMW M4 campaign post"
+            aria-expanded={postOpen}
             className="inline-flex items-center gap-2.5 rounded-full border border-[#C5A467]/60 bg-[#C5A467]/15 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#F5EFE4] hover:bg-[#C5A467]/25 transition cursor-pointer"
           >
-            <Layers className="w-4 h-4 text-[#C5A467]" aria-hidden="true" />
-            <span>Campaign Posts &amp; Reels</span>
+            <ImageIcon className="w-4 h-4 text-[#C5A467]" aria-hidden="true" />
+            <span>{postOpen ? "Hide Post" : "Campaign Post"}</span>
           </button>
         </div>
       </div>
 
-      {/* Expandable Campaign Posts & Extra Videos Modal */}
-      {archiveOpen && (
+      {/* Controllable Single Post Modal */}
+      {postOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="BMW M4 Campaign Archive"
+          aria-label="BMW M4 Campaign Post"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-8 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setArchiveOpen(false);
+            if (e.target === e.currentTarget) setPostOpen(false);
           }}
         >
-          <div className="relative w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-6 sm:p-8 text-[#E5DED5]">
-            <div className="flex items-center justify-between border-b border-[#E5DED5]/15 pb-4">
+          <div className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-6 text-[#E5DED5]">
+            <div className="flex items-center justify-between border-b border-[#E5DED5]/15 pb-4 mb-5">
               <div>
                 <span className="text-[10px] tracking-[0.22em] uppercase text-[#C5A467]">
-                  CAMPAIGN ARCHIVE • 2025 M4 COMPETITION
+                  CAMPAIGN POST • 2025 M4 COMPETITION
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#F5EFE4] mt-1">
-                  Visuals &amp; Campaign Posts
+                <h3 className="font-serif text-2xl text-[#F5EFE4] mt-1">
+                  BMW M4 Editorial Visual
                 </h3>
               </div>
 
               <button
                 type="button"
-                onClick={() => setArchiveOpen(false)}
-                aria-label="Close campaign archive"
+                onClick={() => setPostOpen(false)}
+                aria-label="Close campaign post"
                 className="rounded-full border border-[#E5DED5]/20 p-2 text-[#E5DED5]/80 hover:text-white hover:border-[#C5A467] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Video Switcher */}
-            <div className="mt-6">
-              <div className="flex flex-wrap gap-2 mb-4">
-                {SHOWCASE_VIDEOS.map((vid) => (
-                  <button
-                    key={vid.src}
-                    type="button"
-                    onClick={() => setSelectedArchiveVideo(vid.src)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs tracking-wider uppercase border transition cursor-pointer ${
-                      selectedArchiveVideo === vid.src
-                        ? "border-[#C5A467] bg-[#C5A467]/20 text-[#F5EFE4]"
-                        : "border-[#E5DED5]/15 text-[#E5DED5]/70 hover:border-[#E5DED5]/40"
-                    }`}
-                  >
-                    <Film className="w-3.5 h-3.5 text-[#C5A467]" />
-                    <span>{vid.label}</span>
-                  </button>
-                ))}
-              </div>
-
-              <video
-                key={selectedArchiveVideo}
-                src={encodeURI(selectedArchiveVideo)}
-                controls
-                playsInline
-                className="w-full aspect-video rounded-xl border border-[#E5DED5]/15 bg-black"
+            <figure className="overflow-hidden rounded-xl border border-[#E5DED5]/15 bg-[#0E1215]">
+              <img
+                src={encodeURI("/projects/Car campaign/car images/image 1.jpeg")}
+                alt="2025 BMW M4 Competition G82 LCI Campaign Post"
+                className="w-full h-auto max-h-[65vh] object-contain mx-auto block"
               />
-            </div>
-
-            {/* Campaign Still Posts */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {CAMPAIGN_STILLS.map((item) => (
-                <figure
-                  key={item.src}
-                  className="overflow-hidden rounded-xl border border-[#E5DED5]/15 bg-[#0E1215]"
-                >
-                  <img
-                    src={encodeURI(item.src)}
-                    alt={item.caption}
-                    className="w-full h-64 object-cover"
-                  />
-                  <figcaption className="p-3.5 text-xs text-[#E5DED5]/80 flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-[#C5A467] shrink-0" />
-                    <span>{item.caption}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            </figure>
           </div>
         </div>
       )}
     </section>
   );
-}
-
-function THREE_CLAMP(val: number, min: number, max: number) {
-  return Math.min(Math.max(val, min), max);
 }
