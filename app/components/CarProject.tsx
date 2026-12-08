@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Image as ImageIcon, X } from "lucide-react";
+import { Image as ImageIcon, Touchpad, X } from "lucide-react";
 
 export default function CarProject() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -25,9 +25,9 @@ export default function CarProject() {
     <section
       id="bmw-m4-project"
       aria-label="BMW M4 Competition Campaign Showcase"
-      className="relative w-full bg-[#121619] text-[#E5DED5] border-t border-[#E5DED5]/10 py-16 px-6 md:px-12 lg:px-20"
+      className="relative w-full bg-[#121619] text-[#E5DED5] border-t border-[#E5DED5]/10 py-14 sm:py-16 px-4 sm:px-8 md:px-12 lg:px-20"
     >
-      <div className="max-w-7xl mx-auto flex flex-col gap-8">
+      <div className="max-w-7xl mx-auto flex flex-col gap-7 sm:gap-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E5DED5]/15 pb-6">
           <div>
@@ -38,18 +38,10 @@ export default function CarProject() {
               BMW M4 <em className="italic text-[#C5A467]">Competition.</em>
             </h2>
           </div>
-
-          <button
-            type="button"
-            onClick={toggleVideoPlay}
-            className="self-start md:self-auto rounded-full border border-[#E5DED5]/20 bg-[#181E22]/90 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#E5DED5]/85 hover:border-[#C5A467] transition cursor-pointer"
-          >
-            {isPlaying ? "TOUCH SCREEN TO PAUSE" : "TOUCH SCREEN TO PLAY"}
-          </button>
         </div>
 
         {/* Touch-to-Play Video + Spec Callout Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-8">
             <div
               onClick={toggleVideoPlay}
@@ -62,7 +54,7 @@ export default function CarProject() {
                   toggleVideoPlay();
                 }
               }}
-              className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none"
+              className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none touch-manipulation"
             >
               <video
                 ref={videoRef}
@@ -74,36 +66,35 @@ export default function CarProject() {
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onEnded={() => setIsPlaying(false)}
-                className="w-full h-auto max-h-[70vh] object-contain mx-auto block"
+                className="w-full h-auto max-h-[68vh] object-contain mx-auto block"
               />
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[#E5DED5]/60">
               <span>BMW SHOWCASE WITH CALLOUTS</span>
-              <span>{isPlaying ? "PLAYING • TOUCH SCREEN TO PAUSE" : "TOUCH SCREEN TO PLAY"}</span>
             </div>
           </div>
 
-          <div className="lg:col-span-4 flex flex-col justify-between gap-6 rounded-2xl border border-[#E5DED5]/15 bg-[#181E22]/90 p-6">
+          <div className="lg:col-span-4 flex flex-col justify-between gap-6 rounded-2xl border border-[#E5DED5]/15 bg-[#181E22]/90 p-5 sm:p-6">
             <div>
               <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A467]">
                 2025 G82 LCI HIGHLIGHTS
               </span>
-              <p className="mt-3 font-serif text-2xl leading-snug text-[#F5F0E6]">
+              <p className="mt-3 font-serif text-xl sm:text-2xl leading-snug text-[#F5F0E6]">
                 Precision engineering and callout detail—built to stand out on every frame.
               </p>
             </div>
 
             <div className="border-t border-[#E5DED5]/10 pt-4 space-y-2 text-xs text-[#E5DED5]/75">
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="uppercase tracking-wider text-[#E5DED5]/50">Engine</span>
                 <span>3.0L S58 Twin-Turbo I6</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="uppercase tracking-wider text-[#E5DED5]/50">Output</span>
                 <span>523 HP • M xDrive • 8-Spd</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="uppercase tracking-wider text-[#E5DED5]/50">0–60 MPH</span>
                 <span className="text-[#C5A467] font-medium">~3.4 Seconds</span>
               </div>
@@ -111,20 +102,31 @@ export default function CarProject() {
           </div>
         </div>
 
-        {/* Bottom Bar: Toggle Single Campaign Post */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
-          <p className="text-xs sm:text-sm text-[#E5DED5]/75">
-            Touch screen to play the callout showcase, or open the campaign post.
-          </p>
+        {/* Single Prompt Under the Post + Visible Icon + Mobile-Friendly Post Toggle */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
+          <button
+            type="button"
+            onClick={toggleVideoPlay}
+            className="inline-flex items-center gap-3 text-left text-xs sm:text-sm text-[#E5DED5]/85 hover:text-[#F5EFE4] py-2 px-1 rounded-lg touch-manipulation cursor-pointer"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#C5A467]/50 bg-[#C5A467]/15 text-[#C5A467] shrink-0">
+              <Touchpad className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span>
+              {isPlaying
+                ? "Touch screen to pause — tap to open campaign post."
+                : "Touch screen to play — open the campaign post beside it."}
+            </span>
+          </button>
 
           <button
             type="button"
             onClick={() => setPostOpen((prev) => !prev)}
             aria-label="Toggle BMW M4 campaign post"
             aria-expanded={postOpen}
-            className="inline-flex items-center gap-2.5 rounded-full border border-[#C5A467]/60 bg-[#C5A467]/15 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#F5EFE4] hover:bg-[#C5A467]/25 transition cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-full border border-[#C5A467]/60 bg-[#C5A467]/15 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#F5EFE4] hover:bg-[#C5A467]/25 transition touch-manipulation cursor-pointer"
           >
-            <ImageIcon className="w-4 h-4 text-[#C5A467]" aria-hidden="true" />
+            <ImageIcon className="w-4 h-4 text-[#C5A467] shrink-0" aria-hidden="true" />
             <span>{postOpen ? "Hide Post" : "Campaign Post"}</span>
           </button>
         </div>
@@ -136,18 +138,18 @@ export default function CarProject() {
           role="dialog"
           aria-modal="true"
           aria-label="BMW M4 Campaign Post"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-8 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-8 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPostOpen(false);
           }}
         >
-          <div className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-6 text-[#E5DED5]">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E5DED5]/20 bg-[#14191D] p-4 sm:p-6 text-[#E5DED5]">
             <div className="flex items-center justify-between border-b border-[#E5DED5]/15 pb-4 mb-5">
               <div>
                 <span className="text-[10px] tracking-[0.22em] uppercase text-[#C5A467]">
                   CAMPAIGN POST • 2025 M4 COMPETITION
                 </span>
-                <h3 className="font-serif text-2xl text-[#F5EFE4] mt-1">
+                <h3 className="font-serif text-xl sm:text-2xl text-[#F5EFE4] mt-1">
                   BMW M4 Editorial Visual
                 </h3>
               </div>
@@ -156,7 +158,7 @@ export default function CarProject() {
                 type="button"
                 onClick={() => setPostOpen(false)}
                 aria-label="Close campaign post"
-                className="rounded-full border border-[#E5DED5]/20 p-2 text-[#E5DED5]/80 hover:text-white hover:border-[#C5A467] cursor-pointer"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full border border-[#E5DED5]/20 p-2 text-[#E5DED5]/80 hover:text-white hover:border-[#C5A467] touch-manipulation cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
