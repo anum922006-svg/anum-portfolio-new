@@ -1294,83 +1294,98 @@ export default function Home() {
 
         .bring-item {
           border-radius: 18px;
-          border: 1px solid rgba(17, 24, 21, 0.14);
-          background: rgba(255, 255, 255, 0.55);
+          border: 1px solid rgba(138, 109, 54, 0.24);
+          background: linear-gradient(
+            155deg,
+            rgba(255, 252, 246, 0.86) 0%,
+            rgba(229, 222, 213, 0.72) 100%
+          );
           padding: 26px;
           display: flex;
           flex-direction: column;
           gap: 10px;
+          box-shadow: 0 10px 28px rgba(17, 24, 21, 0.05);
         }
 
         .bring-item span {
           font-size: 11px;
           letter-spacing: 0.22em;
           font-weight: 700;
+          color: #9e8651;
         }
 
         .bring-item strong {
           font-family: Georgia, "Times New Roman", serif;
           font-size: 22px;
           letter-spacing: 0.02em;
+          color: #182b24;
         }
 
         .bring-item p {
           margin: 0;
           font-size: 14.5px;
           line-height: 1.6;
-          color: #1c2420;
+          color: #24302a;
         }
 
         .bring-item--clarity {
           background: linear-gradient(
-            145deg,
-            rgba(255, 252, 246, 0.88) 0%,
-            rgba(197, 164, 103, 0.18) 100%
+            150deg,
+            rgba(255, 252, 246, 0.92) 0%,
+            rgba(214, 179, 106, 0.16) 100%
           );
-          border-color: rgba(166, 129, 61, 0.42);
+          border-color: rgba(158, 134, 81, 0.34);
         }
-        .bring-item--clarity span,
+        .bring-item--clarity span {
+          color: #9e8651;
+        }
         .bring-item--clarity strong {
-          color: #7c581c;
+          color: #7c5f28;
         }
 
         .bring-item--strategy {
           background: linear-gradient(
-            145deg,
-            rgba(246, 252, 249, 0.88) 0%,
-            rgba(27, 79, 62, 0.15) 100%
+            150deg,
+            rgba(249, 251, 249, 0.92) 0%,
+            rgba(28, 45, 39, 0.12) 100%
           );
-          border-color: rgba(27, 79, 62, 0.38);
+          border-color: rgba(28, 45, 39, 0.26);
         }
-        .bring-item--strategy span,
+        .bring-item--strategy span {
+          color: #8a703d;
+        }
         .bring-item--strategy strong {
-          color: #184938;
+          color: #162922;
         }
 
         .bring-item--storytelling {
           background: linear-gradient(
-            145deg,
-            rgba(253, 247, 246, 0.88) 0%,
-            rgba(138, 46, 54, 0.14) 100%
+            150deg,
+            rgba(255, 251, 244, 0.92) 0%,
+            rgba(158, 134, 81, 0.22) 100%
           );
-          border-color: rgba(138, 46, 54, 0.36);
+          border-color: rgba(138, 109, 54, 0.38);
         }
-        .bring-item--storytelling span,
+        .bring-item--storytelling span {
+          color: #8a6d36;
+        }
         .bring-item--storytelling strong {
-          color: #7c272e;
+          color: #6b4f1d;
         }
 
         .bring-item--detail {
           background: linear-gradient(
-            145deg,
-            rgba(247, 250, 253, 0.88) 0%,
-            rgba(33, 66, 99, 0.15) 100%
+            150deg,
+            rgba(247, 249, 247, 0.92) 0%,
+            rgba(17, 24, 21, 0.1) 100%
           );
-          border-color: rgba(33, 66, 99, 0.36);
+          border-color: rgba(17, 24, 21, 0.24);
         }
-        .bring-item--detail span,
+        .bring-item--detail span {
+          color: #9e8651;
+        }
         .bring-item--detail strong {
-          color: #1d3c5c;
+          color: #111815;
         }
 
         .work-transition {
