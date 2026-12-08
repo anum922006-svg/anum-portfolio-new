@@ -698,19 +698,21 @@ export default function Home() {
       <section id="selected-work" className="work-transition">
         <div className="transition-number">05</div>
 
-        <div className="transition-title">
-          <span>SELECTED</span>
+        <div className="selected-work-inner">
+          <div className="transition-title">
+            <span>SELECTED</span>
 
-          <em>WORK.</em>
+            <em>WORK.</em>
+          </div>
+
+          <div className="transition-line" />
+
+          <p>
+            Scroll down to explore each project showcase — tap any screen to play
+            its motion sequence, or open the campaign posts archive beneath each
+            piece.
+          </p>
         </div>
-
-        <div className="transition-line" />
-
-        <p>
-          Scroll down to explore each project showcase — tap any screen to play
-          its motion sequence, or open the campaign posts archive beneath each
-          piece.
-        </p>
       </section>
 
       <ElevateProject />
@@ -1147,11 +1149,12 @@ export default function Home() {
           position: absolute;
           top: 36px;
           right: 7vw;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(28px, 3vw, 44px);
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 11px;
+          font-weight: 600;
           line-height: 1;
-          color: rgba(158, 134, 81, 0.45);
-          letter-spacing: 0.08em;
+          color: rgba(158, 134, 81, 0.72);
+          letter-spacing: 0.22em;
           margin-bottom: 0;
         }
 
@@ -1347,12 +1350,17 @@ export default function Home() {
           position: absolute;
           top: 36px;
           right: 7vw;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(28px, 3vw, 44px);
-          color: rgba(158, 134, 81, 0.45);
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          color: rgba(158, 134, 81, 0.72);
           line-height: 1;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.22em;
           margin-bottom: 0;
+        }
+
+        .selected-work-inner {
+          max-width: 640px;
         }
 
         .transition-title {
@@ -1383,7 +1391,7 @@ export default function Home() {
 
         .work-transition p {
           margin: 0;
-          max-width: 680px;
+          max-width: 540px;
           font-size: 15.5px;
           line-height: 1.65;
           color: rgba(229, 222, 213, 0.78);
