@@ -9,9 +9,17 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
+  Play,
 } from "lucide-react";
 
 type Stage = "idle" | "playing" | "ended" | "posts_view";
+
+type VideoItem = {
+  id: string;
+  label: string;
+  title: string;
+  src: string;
+};
 
 type PostItem = {
   id: string;
@@ -22,9 +30,28 @@ type PostItem = {
   src: string;
 };
 
-const CAR_VIDEO_SRC = encodeURI(
-  "/projects/Car campaign/car videos/bmw showcase with callouts.mp4"
-);
+const CAR_VIDEOS: VideoItem[] = [
+  {
+    id: "bmw-video-1",
+    label: "VIDEO 01",
+    title: "BMW Showcase With Callouts",
+    src: encodeURI(
+      "/projects/Car campaign/car videos/bmw showcase with callouts.mp4"
+    ),
+  },
+  {
+    id: "bmw-video-2",
+    label: "VIDEO 02",
+    title: "BMW M4 Motion Cut 02",
+    src: encodeURI("/projects/Car campaign/car videos/bmw showcase 2.mp4"),
+  },
+  {
+    id: "bmw-video-3",
+    label: "VIDEO 03",
+    title: "BMW M4 Motion Cut 03",
+    src: encodeURI("/projects/Car campaign/car videos/bmw showcase 3.mp4"),
+  },
+];
 
 const CAR_POSTS: PostItem[] = [
   {
@@ -53,11 +80,14 @@ export default function CarProject() {
   const stageRef = useRef<Stage>("idle");
 
   const [stage, setStage] = useState<Stage>("idle");
-  const [videoError, setVideoError] = useState(false);
+  const [activeVideoIndex, setActiveVideoIndex] = useState<number>(0);
+  const [videoError, setVideoError] = useState<Record<string, boolean>>({});
   const [videoRatio, setVideoRatio] = useState<number>(16 / 9);
   const [shouldPreload, setShouldPreload] = useState(false);
   const [activePostIndex, setActivePostIndex] = useState<number | null>(null);
   const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
+
+  const currentVideo = CAR_VIDEOS[activeVideoIndex] ?? CAR_VIDEOS[0];
 
   useEffect(() => {
     stageRef.current = stage;
@@ -92,7 +122,7 @@ export default function CarProject() {
     };
 
     const lockFirstFrame = () => {
-      setVideoError(false);
+      setVideoError((prev) => ({ ...prev, [currentVideo.id]: false }));
       handleMetadata();
       try {
         video.pause();
@@ -102,7 +132,9 @@ export default function CarProject() {
       }
     };
 
-    const handleError = () => setVideoError(true);
+    const handleError = () => {
+      setVideoError((prev) => ({ ...prev, [currentVideo.id]: true }));
+    };
 
     const handleEnded = () => {
       if (stageRef.current === "posts_view") return;
@@ -113,6 +145,8 @@ export default function CarProject() {
     video.addEventListener("loadedmetadata", handleMetadata);
     video.addEventListener("error", handleError);
     video.addEventListener("ended", handleEnded);
+
+    video.load();
 
     if (video.readyState >= 1) {
       handleMetadata();
@@ -129,7 +163,7 @@ export default function CarProject() {
       video.removeEventListener("ended", handleEnded);
       video.removeEventListener("loadeddata", lockFirstFrame);
     };
-  }, []);
+  }, [currentVideo.id, currentVideo.src]);
 
   const startPlayback = () => {
     const video = videoRef.current;
@@ -152,12 +186,34 @@ export default function CarProject() {
     }
   };
 
+  const handleSelectVideoBox = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    e.stopPropagation();
+    setActiveVideoIndex(index);
+    setStage("idle");
+
+    requestAnimationFrame(() => {
+      const video = videoRef.current;
+      if (!video) return;
+      setStage("playing");
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          setStage("idle");
+        });
+      }
+    });
+  };
+
   const handleReplay = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
 
-    setVideoError(false);
+    setVideoError((prev) => ({ ...prev, [currentVideo.id]: false }));
     setActivePostIndex(null);
     video.pause();
     try {
@@ -236,6 +292,7 @@ export default function CarProject() {
 
         <div className="showcase-stage">
           <video
+            key={currentVideo.src}
             ref={videoRef}
             className={`showcase-video ${isPostsVisible ? "is-faded" : ""}`}
             muted
@@ -244,15 +301,39 @@ export default function CarProject() {
             controlsList="nodownload nofullscreen noremoteplayback"
             disablePictureInPicture
           >
-            <source src={CAR_VIDEO_SRC} type="video/mp4" />
+            <source src={currentVideo.src} type="video/mp4" />
           </video>
 
-          {videoError && !isPostsVisible && (
+          {videoError[currentVideo.id] && !isPostsVisible && (
             <div className="video-missing-note">
-              Video not found at <code>{CAR_VIDEO_SRC}</code>. Check{" "}
+              Video not found at <code>{currentVideo.src}</code>. Check{" "}
               <code>public/projects/Car campaign/car videos/</code>.
             </div>
           )}
+        </div>
+
+        <div className="video-boxes-grid" onClick={(e) => e.stopPropagation()}>
+          {CAR_VIDEOS.map((item, idx) => {
+            const isSelected = idx === activeVideoIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={(e) => handleSelectVideoBox(e, idx)}
+                className={`video-box-card ${isSelected ? "is-active" : ""}`}
+                aria-pressed={isSelected}
+              >
+                <div className="video-box-top">
+                  <span className="video-box-tag">{item.label}</span>
+                  <span className="video-box-play">
+                    <Play size={12} fill="currentColor" aria-hidden="true" />
+                    <span>{isSelected && stage === "playing" ? "PLAYING" : "OPEN"}</span>
+                  </span>
+                </div>
+                <span className="video-box-title">{item.title}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="showcase-footer" onClick={(e) => e.stopPropagation()}>
@@ -534,6 +615,73 @@ export default function CarProject() {
           color: #f2ece2;
           font-size: 13px;
           border-radius: 10px;
+        }
+
+        .video-boxes-grid {
+          position: relative;
+          z-index: 25;
+          width: 100%;
+          max-width: min(100%, calc(74svh * var(--video-ratio, 1.7778)));
+          margin: 0 auto;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .video-box-card {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+          padding: 12px 14px;
+          border-radius: 12px;
+          border: 1px solid rgba(242, 236, 226, 0.14);
+          background: rgba(24, 30, 34, 0.88);
+          color: #f2ece2;
+          text-align: left;
+          cursor: pointer;
+          touch-action: manipulation;
+          transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .video-box-card:hover {
+          transform: translateY(-1px);
+          border-color: rgba(197, 164, 103, 0.55);
+        }
+
+        .video-box-card.is-active {
+          border-color: rgba(197, 164, 103, 0.85);
+          background: rgba(197, 164, 103, 0.16);
+        }
+
+        .video-box-top {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .video-box-tag {
+          font-size: 10px;
+          letter-spacing: 0.2em;
+          color: #c5a467;
+          font-weight: 600;
+        }
+
+        .video-box-play {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 9.5px;
+          letter-spacing: 0.14em;
+          color: #f5efe6;
+        }
+
+        .video-box-title {
+          font-size: 12px;
+          line-height: 1.35;
+          color: rgba(242, 236, 226, 0.9);
         }
 
         .showcase-footer {
@@ -928,6 +1076,12 @@ export default function CarProject() {
             height: auto;
             aspect-ratio: var(--video-ratio, 16 / 9);
             border-radius: 10px;
+          }
+
+          .video-boxes-grid {
+            max-width: 100%;
+            grid-template-columns: 1fr;
+            gap: 8px;
           }
 
           .showcase-footer {
