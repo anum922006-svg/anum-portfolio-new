@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Pause, ArrowUpRight, Film, ArrowLeft } from "lucide-react";
+import {
+  Play,
+  Volume2,
+  VolumeX,
+  ArrowUpRight,
+  Film,
+  ArrowLeft,
+} from "lucide-react";
 
 export interface CarVideoItem {
   id: "callouts" | "showcase" | "assembly";
@@ -73,7 +80,8 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [hasStarted, setHasStarted] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(true);
   const [videoError, setVideoError] = useState<boolean>(false);
   const [videoRatio, setVideoRatio] = useState<number>(16 / 9);
   const [shouldPreload, setShouldPreload] = useState<boolean>(false);
@@ -106,7 +114,8 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
     if (!video) return;
 
     setVideoError(false);
-    setIsPlaying(false);
+    setHasStarted(false);
+    video.muted = isMuted;
 
     const handleMetadata = () => {
       if (video.videoWidth > 0 && video.videoHeight > 0) {
@@ -127,22 +136,17 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
     const handleError = () => {
       setVideoError(true);
-      setIsPlaying(false);
+      setHasStarted(false);
     };
 
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-    const handleEnded = () => {
-      video.pause();
-      setIsPlaying(false);
+    const handlePlay = () => {
+      setHasStarted(true);
     };
 
     video.addEventListener("loadedmetadata", handleMetadata);
     video.addEventListener("loadeddata", lockFirstFrame);
     video.addEventListener("error", handleError);
     video.addEventListener("play", handlePlay);
-    video.addEventListener("pause", handlePause);
-    video.addEventListener("ended", handleEnded);
 
     video.load();
 
@@ -151,25 +155,37 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
       video.removeEventListener("loadeddata", lockFirstFrame);
       video.removeEventListener("error", handleError);
       video.removeEventListener("play", handlePlay);
-      video.removeEventListener("pause", handlePause);
-      video.removeEventListener("ended", handleEnded);
     };
   }, [activeIndex, activeVideo.src]);
 
-  const handleTogglePlay = () => {
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = isMuted;
+  }, [isMuted]);
+
+  const startOnce = () => {
     const video = videoRef.current;
     if (!video || videoError || postsViewOpen) return;
+    if (hasStarted && !video.paused) return;
 
-    if (video.paused) {
-      video.muted = true;
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    } else {
-      video.pause();
+    video.muted = isMuted;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        setHasStarted(false);
+      });
+    }
+    setHasStarted(true);
+  };
+
+  const handleToggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
     }
   };
 
@@ -180,10 +196,6 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
   const handleOpenPosts = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    const video = videoRef.current;
-    if (video && !video.paused) {
-      video.pause();
-    }
     setExpandedPostId(null);
     setPostsViewOpen(true);
     onExplorePosts?.();
@@ -221,40 +233,73 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="m4-touch-btn"
-            onClick={handleTogglePlay}
-          >
-            {isPlaying ? (
-              <>
-                <Pause size={12} strokeWidth={2} aria-hidden="true" />
-                <span>PAUSE SEQUENCE</span>
-              </>
-            ) : (
-              <>
+          <div className="m4-header-actions" onClick={(e) => e.stopPropagation()}>
+            {!hasStarted && (
+              <button
+                type="button"
+                className="m4-action-pill"
+                onClick={startOnce}
+              >
                 <Play size={12} strokeWidth={2} aria-hidden="true" />
-                <span>TOUCH SCREEN TO PLAY</span>
-              </>
+                <span>CLICK TO PLAY</span>
+              </button>
             )}
-          </button>
+
+            <button
+              type="button"
+              className="m4-action-pill"
+              onClick={handleToggleMute}
+              aria-label={isMuted ? "Unmute volume" : "Mute volume"}
+            >
+              {isMuted ? (
+                <>
+                  <VolumeX size={13} strokeWidth={2} aria-hidden="true" />
+                  <span>VOICE OFF</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 size={13} strokeWidth={2} aria-hidden="true" />
+                  <span>VOICE ON</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
-        <div className="m4-showcase-stage" onClick={handleTogglePlay}>
+        <div className="m4-showcase-stage" onClick={startOnce}>
           <video
             ref={videoRef}
             key={activeVideo.src}
             className={`m4-showcase-video ${postsViewOpen ? "is-faded" : ""}`}
             poster={activeVideo.poster}
-            muted
+            muted={isMuted}
             playsInline
-            controls
             preload={shouldPreload ? "auto" : "metadata"}
-            controlsList="nodownload nofullscreen noremoteplayback"
-            disablePictureInPicture
           >
             <source src={activeVideo.src} type="video/mp4" />
           </video>
+
+          {!hasStarted && !videoError && !postsViewOpen && (
+            <div className="m4-stage-prompt">
+              <span className="m4-stage-prompt-badge">
+                <Play size={13} strokeWidth={2} aria-hidden="true" />
+                <span>CLICK ONCE TO INTERACT</span>
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="m4-stage-volume-btn"
+            onClick={handleToggleMute}
+            aria-label={isMuted ? "Unmute volume" : "Mute volume"}
+          >
+            {isMuted ? (
+              <VolumeX size={15} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Volume2 size={15} strokeWidth={2} aria-hidden="true" />
+            )}
+          </button>
 
           {videoError && !postsViewOpen && (
             <div className="m4-video-missing">
@@ -262,7 +307,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
                 {activeVideo.label} — {activeVideo.title}
               </span>
               <p>
-                Video could not be loaded from <code>{activeVideo.src}</code>.
+                Media could not be loaded from <code>{activeVideo.src}</code>.
               </p>
             </div>
           )}
@@ -283,7 +328,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
                 <div className="m4-card-top">
                   <span>{video.label}</span>
                   <small>
-                    {isSelected ? (isPlaying ? "PLAYING" : "SELECTED") : "OPEN"}
+                    {isSelected ? (hasStarted ? "ACTIVE" : "SELECTED") : "OPEN"}
                   </small>
                 </div>
                 <strong>{video.title}</strong>
@@ -461,12 +506,19 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           color: rgba(230, 232, 235, 0.8);
         }
 
-        .m4-touch-btn {
+        .m4-header-actions {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
+          gap: 10px;
+          flex-shrink: 0;
+        }
+
+        .m4-action-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
           font-size: 10px;
-          letter-spacing: 0.2em;
+          letter-spacing: 0.18em;
           text-transform: uppercase;
           color: #f2f4f7;
           background: rgba(196, 206, 217, 0.08);
@@ -474,12 +526,11 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           border: 1px solid rgba(196, 206, 217, 0.24);
           border-radius: 999px;
           white-space: nowrap;
-          flex-shrink: 0;
           cursor: pointer;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-touch-btn:hover {
+        .m4-action-pill:hover {
           border-color: rgba(196, 206, 217, 0.55);
           background: rgba(196, 206, 217, 0.16);
         }
@@ -512,6 +563,54 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
         .m4-showcase-video.is-faded {
           opacity: 0.2;
+        }
+
+        .m4-stage-prompt {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(14, 16, 19, 0.22);
+          pointer-events: none;
+        }
+
+        .m4-stage-prompt-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 9px 16px;
+          border-radius: 999px;
+          background: rgba(20, 23, 28, 0.86);
+          border: 1px solid rgba(196, 206, 217, 0.45);
+          color: #f3f5f7;
+          font-size: 10px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+        }
+
+        .m4-stage-volume-btn {
+          position: absolute;
+          right: 14px;
+          bottom: 14px;
+          z-index: 5;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 1px solid rgba(196, 206, 217, 0.36);
+          background: rgba(18, 20, 24, 0.82);
+          color: #f3f5f7;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .m4-stage-volume-btn:hover {
+          border-color: rgba(196, 206, 217, 0.75);
+          background: rgba(32, 36, 42, 0.94);
+          transform: scale(1.04);
         }
 
         .m4-video-missing {
@@ -867,6 +966,10 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           .m4-showcase-desc {
             font-size: 13px;
+          }
+
+          .m4-header-actions {
+            flex-wrap: wrap;
           }
 
           .m4-showcase-stage,
