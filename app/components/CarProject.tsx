@@ -34,22 +34,24 @@ const CAR_VIDEOS: VideoItem[] = [
   {
     id: "bmw-video-1",
     label: "VIDEO 01",
-    title: "BMW Showcase With Callouts",
+    title: "BMW M4 Studio Showcase",
+    src: encodeURI("/projects/Car campaign/car videos/BMW M4 Studio Showcase.mp4"),
+  },
+  {
+    id: "bmw-video-2",
+    label: "VIDEO 02",
+    title: "Performance & Spec Callouts",
     src: encodeURI(
       "/projects/Car campaign/car videos/bmw showcase with callouts.mp4"
     ),
   },
   {
-    id: "bmw-video-2",
-    label: "VIDEO 02",
-    title: "BMW M4 Motion Cut 02",
-    src: encodeURI("/projects/Car campaign/car videos/bmw showcase 2.mp4"),
-  },
-  {
     id: "bmw-video-3",
     label: "VIDEO 03",
-    title: "BMW M4 Motion Cut 03",
-    src: encodeURI("/projects/Car campaign/car videos/bmw showcase 3.mp4"),
+    title: "3D Assembly & Engineering",
+    src: encodeURI(
+      "/projects/Car campaign/car videos/Car assembly 3d visual.mp4"
+    ),
   },
 ];
 
@@ -121,15 +123,9 @@ export default function CarProject() {
       }
     };
 
-    const lockFirstFrame = () => {
+    const handleLoadedData = () => {
       setVideoError((prev) => ({ ...prev, [currentVideo.id]: false }));
       handleMetadata();
-      try {
-        video.pause();
-        video.currentTime = 0.02;
-      } catch {
-        // Ignore seek error before metadata loads
-      }
     };
 
     const handleError = () => {
@@ -143,6 +139,7 @@ export default function CarProject() {
     };
 
     video.addEventListener("loadedmetadata", handleMetadata);
+    video.addEventListener("loadeddata", handleLoadedData);
     video.addEventListener("error", handleError);
     video.addEventListener("ended", handleEnded);
 
@@ -151,28 +148,26 @@ export default function CarProject() {
     if (video.readyState >= 1) {
       handleMetadata();
     }
-    if (video.readyState >= 2) {
-      lockFirstFrame();
-    } else {
-      video.addEventListener("loadeddata", lockFirstFrame, { once: true });
-    }
 
     return () => {
       video.removeEventListener("loadedmetadata", handleMetadata);
+      video.removeEventListener("loadeddata", handleLoadedData);
       video.removeEventListener("error", handleError);
       video.removeEventListener("ended", handleEnded);
-      video.removeEventListener("loadeddata", lockFirstFrame);
     };
   }, [currentVideo.id, currentVideo.src]);
 
-  const startPlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (stageRef.current === "playing" || stageRef.current === "posts_view") return;
-
+  const playSelectedVideo = (videoEl: HTMLVideoElement | null) => {
+    if (!videoEl) return;
+    setVideoError((prev) => ({ ...prev, [currentVideo.id]: false }));
     setStage("playing");
-    video.muted = true;
-    const playPromise = video.play();
+    videoEl.muted = true;
+    try {
+      videoEl.currentTime = 0;
+    } catch {
+      // Ignore if metadata not yet seekable
+    }
+    const playPromise = videoEl.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
         setStage("idle");
@@ -181,8 +176,15 @@ export default function CarProject() {
   };
 
   const handleStageTap = () => {
-    if (stageRef.current === "idle" || stageRef.current === "ended") {
-      startPlayback();
+    if (stageRef.current === "posts_view") return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (stageRef.current === "playing") {
+      video.pause();
+      setStage("idle");
+    } else {
+      playSelectedVideo(video);
     }
   };
 
@@ -191,21 +193,32 @@ export default function CarProject() {
     index: number
   ) => {
     e.stopPropagation();
-    setActiveVideoIndex(index);
-    setStage("idle");
+    const targetVideo = CAR_VIDEOS[index];
+    if (!targetVideo) return;
 
-    requestAnimationFrame(() => {
+    setVideoError((prev) => ({ ...prev, [targetVideo.id]: false }));
+
+    if (index === activeVideoIndex) {
+      playSelectedVideo(videoRef.current);
+      return;
+    }
+
+    setActiveVideoIndex(index);
+    setStage("playing");
+
+    setTimeout(() => {
       const video = videoRef.current;
       if (!video) return;
-      setStage("playing");
+      video.src = targetVideo.src;
       video.muted = true;
+      video.load();
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {
           setStage("idle");
         });
       }
-    });
+    }, 0);
   };
 
   const handleReplay = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -215,13 +228,7 @@ export default function CarProject() {
 
     setVideoError((prev) => ({ ...prev, [currentVideo.id]: false }));
     setActivePostIndex(null);
-    video.pause();
-    try {
-      video.currentTime = 0.02;
-    } catch {
-      // Ignore seek error
-    }
-    setStage("idle");
+    playSelectedVideo(video);
   };
 
   const handleOpenPosts = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -292,17 +299,22 @@ export default function CarProject() {
 
         <div className="showcase-stage">
           <video
-            key={currentVideo.src}
+            key={currentVideo.id}
             ref={videoRef}
+            src={currentVideo.src}
             className={`showcase-video ${isPostsVisible ? "is-faded" : ""}`}
             muted
             playsInline
             preload={shouldPreload ? "auto" : "metadata"}
             controlsList="nodownload nofullscreen noremoteplayback"
             disablePictureInPicture
-          >
-            <source src={currentVideo.src} type="video/mp4" />
-          </video>
+            onPlay={() => setStage("playing")}
+            onPause={() => {
+              if (stageRef.current === "playing" && videoRef.current && !videoRef.current.ended) {
+                setStage("idle");
+              }
+            }}
+          />
 
           {videoError[currentVideo.id] && !isPostsVisible && (
             <div className="video-missing-note">
