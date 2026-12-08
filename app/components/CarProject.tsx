@@ -45,41 +45,63 @@ export default function CarProject() {
     const video = videoRef.current;
     if (!section || !pinWrap || !video) return;
 
-    let targetTime = 0;
-    let rafId = 0;
     let duration = 0;
+    let pendingTime: number | null = null;
+    let isSeeking = false;
+
+    const applySeek = (time: number) => {
+      if (!video || duration <= 0) return;
+      const clamped = Math.min(Math.max(time, 0), Math.max(0, duration - 0.03));
+      if (isSeeking || video.seeking) {
+        pendingTime = clamped;
+        return;
+      }
+      if (Math.abs(video.currentTime - clamped) < 0.02) return;
+
+      isSeeking = true;
+      pendingTime = null;
+      try {
+        if (typeof video.fastSeek === "function") {
+          video.fastSeek(clamped);
+        } else {
+          video.currentTime = clamped;
+        }
+      } catch {
+        isSeeking = false;
+      }
+    };
+
+    const handleSeeked = () => {
+      isSeeking = false;
+      if (pendingTime !== null) {
+        const next = pendingTime;
+        pendingTime = null;
+        applySeek(next);
+      }
+    };
 
     const handleLoadedMetadata = () => {
       if (Number.isFinite(video.duration) && video.duration > 0) {
         duration = video.duration;
+        video.pause();
       }
     };
 
     if (video.readyState >= 1 && Number.isFinite(video.duration)) {
       duration = video.duration;
+      video.pause();
     }
-    video.addEventListener("loadedmetadata", handleLoadedMetadata);
-    video.pause();
 
-    const syncVideoTime = () => {
-      if (duration > 0 && Math.abs(video.currentTime - targetTime) > 0.015) {
-        try {
-          video.currentTime = targetTime;
-        } catch {
-          // Wait until frame buffer is ready
-        }
-      }
-      rafId = requestAnimationFrame(syncVideoTime);
-    };
-    rafId = requestAnimationFrame(syncVideoTime);
+    video.addEventListener("loadedmetadata", handleLoadedMetadata);
+    video.addEventListener("seeked", handleSeeked);
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: "+=260%",
+        end: "+=300%",
         pin: pinWrap,
-        scrub: 0.25,
+        scrub: 0.15,
         anticipatePin: 1,
         onUpdate: (self) => {
           const p = self.progress;
@@ -89,10 +111,7 @@ export default function CarProject() {
           }
 
           if (duration > 0) {
-            targetTime = Math.min(
-              Math.max(p * duration, 0),
-              Math.max(0, duration - 0.04)
-            );
+            applySeek(p * duration);
           }
 
           let beatIdx = 0;
@@ -107,8 +126,8 @@ export default function CarProject() {
     }, section);
 
     return () => {
-      cancelAnimationFrame(rafId);
       video.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      video.removeEventListener("seeked", handleSeeked);
       ctx.revert();
     };
   }, []);
@@ -126,7 +145,6 @@ export default function CarProject() {
         ref={pinWrapRef}
         className="relative min-h-screen w-full flex flex-col justify-between px-6 py-10 md:px-12 lg:px-20 max-w-7xl mx-auto"
       >
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E5DED5]/15 pb-6">
           <div>
             <span className="text-[11px] tracking-[0.24em] uppercase text-[#C5A467] block mb-2">
@@ -142,7 +160,6 @@ export default function CarProject() {
           </p>
         </div>
 
-        {/* Scroll-Controlled Video + One-Line Callouts */}
         <div className="my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
             <div className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
@@ -153,8 +170,8 @@ export default function CarProject() {
                 )}
                 muted
                 playsInline
-                preload="auto"
-                className="w-full h-auto max-h-[68vh] object-contain mx-auto block"
+                preload="metadata"
+                className="w-full h-auto max-h-[70vh] object-contain mx-auto block"
               />
 
               <div className="h-1 w-full bg-[#E5DED5]/10">
@@ -198,7 +215,6 @@ export default function CarProject() {
           </div>
         </div>
 
-        {/* Bottom Bar: Click Icon / Button to Open/Close the Single Campaign Post */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
           <p className="text-xs sm:text-sm text-[#E5DED5]/75">
             Scroll through the callout film or click the post icon to view the campaign post.
@@ -217,7 +233,6 @@ export default function CarProject() {
         </div>
       </div>
 
-      {/* Controllable Single Post Modal */}
       {postOpen && (
         <div
           role="dialog"
