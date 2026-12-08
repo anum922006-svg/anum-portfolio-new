@@ -1348,7 +1348,9 @@ export default function Home() {
         }
 
         .work-transition {
-          position: relative;
+          position: relative !important;
+          width: 100% !important;
+          max-width: 100% !important;
           background: radial-gradient(
               circle at 72% 40%,
               rgba(158, 134, 81, 0.12),
@@ -1356,7 +1358,7 @@ export default function Home() {
             ),
             linear-gradient(155deg, #131815 0%, #1a231f 55%, #101412 100%);
           color: #e5ded5;
-          padding: 110px 7vw 80px;
+          padding: 130px 7vw 105px !important;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
         }
 
@@ -1374,27 +1376,29 @@ export default function Home() {
         }
 
         .selected-work-column {
-          width: 100%;
-          max-width: none;
+          width: 100% !important;
+          max-width: 100% !important;
         }
 
         .selected-work-header {
+          width: 100% !important;
+          max-width: 100% !important;
           display: flex;
           flex-wrap: wrap;
           align-items: flex-end;
           justify-content: space-between;
-          gap: 32px 48px;
+          gap: 36px 64px;
         }
 
         .selected-work-meta {
-          flex: 1 1 360px;
-          max-width: 560px;
+          flex: 1 1 420px;
+          max-width: 880px !important;
         }
 
         .transition-title {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(48px, 7vw, 104px);
-          line-height: 0.92;
+          font-size: clamp(56px, 8vw, 124px) !important;
+          line-height: 0.92 !important;
           letter-spacing: -0.02em;
           text-transform: uppercase;
           color: #f4efe6;
@@ -1411,18 +1415,19 @@ export default function Home() {
         }
 
         .transition-line {
-          width: 110px;
+          width: 140px;
           height: 1px;
           background: #d6b36a;
-          margin: 0 0 22px;
+          margin: 0 0 24px;
         }
 
         .work-transition p {
           margin: 0;
-          max-width: none;
-          font-size: 15.5px;
-          line-height: 1.65;
-          color: rgba(229, 222, 213, 0.78);
+          width: 100% !important;
+          max-width: 100% !important;
+          font-size: 17px !important;
+          line-height: 1.7 !important;
+          color: rgba(229, 222, 213, 0.82);
         }
 
         .closing-section {
