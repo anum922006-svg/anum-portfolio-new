@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { LayoutGrid, RotateCcw, ArrowLeft, X, ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
+import {
+  LayoutGrid,
+  RotateCcw,
+  ArrowLeft,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 
 type Stage = "idle" | "playing" | "ended" | "posts_view";
 
@@ -38,6 +48,7 @@ export default function ElevateProject() {
   const stageRef = useRef<Stage>("idle");
 
   const [stage, setStage] = useState<Stage>("idle");
+  const [isMuted, setIsMuted] = useState<boolean>(true);
   const [videoError, setVideoError] = useState(false);
   const [videoRatio, setVideoRatio] = useState<number>(16 / 9);
   const [shouldPreload, setShouldPreload] = useState(false);
@@ -69,6 +80,8 @@ export default function ElevateProject() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    video.muted = isMuted;
 
     const handleMetadata = () => {
       if (video.videoWidth > 0 && video.videoHeight > 0) {
@@ -116,13 +129,19 @@ export default function ElevateProject() {
     };
   }, []);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = isMuted;
+  }, [isMuted]);
+
   const startPlayback = () => {
     const video = videoRef.current;
     if (!video) return;
     if (stageRef.current === "playing" || stageRef.current === "posts_view") return;
 
     setStage("playing");
-    video.muted = true;
+    video.muted = isMuted;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
@@ -134,6 +153,16 @@ export default function ElevateProject() {
   const handleStageTap = () => {
     if (stageRef.current === "idle" || stageRef.current === "ended") {
       startPlayback();
+    }
+  };
+
+  const handleToggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
     }
   };
 
@@ -223,7 +252,7 @@ export default function ElevateProject() {
           <video
             ref={videoRef}
             className={`showcase-video ${isPostsVisible ? "is-faded" : ""}`}
-            muted
+            muted={isMuted}
             playsInline
             preload={shouldPreload ? "auto" : "metadata"}
             controlsList="nodownload nofullscreen noremoteplayback"
@@ -231,6 +260,19 @@ export default function ElevateProject() {
           >
             <source src={ELEVATE_VIDEO_SRC} type="video/mp4" />
           </video>
+
+          <button
+            type="button"
+            className="stage-volume-btn"
+            onClick={handleToggleMute}
+            aria-label={isMuted ? "Unmute volume" : "Mute volume"}
+          >
+            {isMuted ? (
+              <VolumeX size={15} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Volume2 size={15} strokeWidth={2} aria-hidden="true" />
+            )}
+          </button>
 
           {videoError && !isPostsVisible && (
             <div className="video-missing-note">
@@ -506,6 +548,30 @@ export default function ElevateProject() {
 
         .showcase-video.is-faded {
           opacity: 0.2;
+        }
+
+        .stage-volume-btn {
+          position: absolute;
+          right: 14px;
+          bottom: 14px;
+          z-index: 5;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 1px solid rgba(126, 178, 192, 0.36);
+          background: rgba(9, 15, 18, 0.84);
+          color: #edf1f2;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .stage-volume-btn:hover {
+          border-color: rgba(200, 182, 142, 0.75);
+          background: rgba(16, 25, 30, 0.95);
+          transform: scale(1.04);
         }
 
         .video-missing-note {
