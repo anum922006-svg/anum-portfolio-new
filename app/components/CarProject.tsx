@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause, ArrowUpRight, Film } from "lucide-react";
 
 export interface CarVideoItem {
@@ -9,9 +9,9 @@ export interface CarVideoItem {
   title: string;
   subtitle: string;
   src: string;
-  poster?: string;
 }
 
+// Update these paths if your MP4 files sit in a different subfolder inside /public
 const VIDEOS: CarVideoItem[] = [
   {
     id: "callouts",
@@ -41,41 +41,130 @@ interface CarProjectProps {
 }
 
 export default function CarProject({ onExplorePosts }: CarProjectProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [hasMediaError, setHasMediaError] = useState<boolean>(false);
+  const [videoError, setVideoError] = useState<boolean>(false);
+  const [videoRatio, setVideoRatio] = useState<number>(16 / 9);
+  const [shouldPreload, setShouldPreload] = useState<boolean>(false);
 
   const activeVideo = VIDEOS[activeIndex] ?? VIDEOS[0];
 
-  const handleSelectVideo = (index: number) => {
-    setHasMediaError(false);
-    setActiveIndex(index);
-    setIsPlaying(true);
-  };
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldPreload(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    setVideoError(false);
+    setIsPlaying(false);
+
+    const handleMetadata = () => {
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        setVideoRatio(video.videoWidth / video.videoHeight);
+      }
+    };
+
+    const lockFirstFrame = () => {
+      setVideoError(false);
+      handleMetadata();
+      try {
+        video.pause();
+        video.currentTime = 0.02;
+      } catch {
+        // Ignore seek error before metadata loads
+      }
+    };
+
+    const handleError = () => {
+      setVideoError(true);
+      setIsPlaying(false);
+    };
+
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+    const handleEnded = () => {
+      video.pause();
+      setIsPlaying(false);
+    };
+
+    video.addEventListener("loadedmetadata", handleMetadata);
+    video.addEventListener("loadeddata", lockFirstFrame);
+    video.addEventListener("error", handleError);
+    video.addEventListener("play", handlePlay);
+    video.addEventListener("pause", handlePause);
+    video.addEventListener("ended", handleEnded);
+
+    video.load();
+
+    return () => {
+      video.removeEventListener("loadedmetadata", handleMetadata);
+      video.removeEventListener("loadeddata", lockFirstFrame);
+      video.removeEventListener("error", handleError);
+      video.removeEventListener("play", handlePlay);
+      video.removeEventListener("pause", handlePause);
+      video.removeEventListener("ended", handleEnded);
+    };
+  }, [activeIndex, activeVideo.src]);
 
   const handleTogglePlay = () => {
-    const el = videoRef.current;
-    if (!el || hasMediaError) return;
-    if (el.paused) {
-      el.play().catch(() => {});
-      setIsPlaying(true);
+    const video = videoRef.current;
+    if (!video || videoError) return;
+
+    if (video.paused) {
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
     } else {
-      el.pause();
-      setIsPlaying(false);
+      video.pause();
     }
   };
 
+  const handleSelectVideo = (index: number) => {
+    setActiveIndex(index);
+  };
+
+  const frameDynamicStyle = {
+    "--video-ratio": `${videoRatio}`,
+  } as React.CSSProperties;
+
   return (
-    <section className="m4-section" aria-label="BMW M4 Competition">
-      <div className="m4-card">
-        <div className="m4-top">
-          <div className="m4-heading">
-            <span className="m4-kicker">05 / AUTOMOTIVE CAMPAIGN</span>
-            <h3>
+    <section
+      ref={sectionRef}
+      id="bmw-m4-competition"
+      className="m4-showcase-section"
+      style={frameDynamicStyle}
+    >
+      <div className="m4-showcase-container">
+        <div className="m4-showcase-header">
+          <div className="m4-showcase-meta">
+            <span className="m4-showcase-index">05 / AUTOMOTIVE CAMPAIGN</span>
+            <h2 className="m4-showcase-title">
               BMW M4 <em>COMPETITION</em>
-            </h3>
-            <p>
+            </h2>
+            <p className="m4-showcase-desc">
               Brooklyn Grey metallic studio showcase, performance callouts, and
               3D assembly sequence.
             </p>
@@ -83,288 +172,412 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           <button
             type="button"
-            className="m4-play-btn"
+            className="m4-touch-btn"
             onClick={handleTogglePlay}
           >
             {isPlaying ? (
               <>
-                <Pause size={11} strokeWidth={2} aria-hidden="true" />
-                <span>PAUSE</span>
+                <Pause size={12} strokeWidth={2} aria-hidden="true" />
+                <span>PAUSE SEQUENCE</span>
               </>
             ) : (
               <>
-                <Play size={11} strokeWidth={2} aria-hidden="true" />
+                <Play size={12} strokeWidth={2} aria-hidden="true" />
                 <span>TOUCH SCREEN TO PLAY</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="m4-frame" onClick={handleTogglePlay}>
-          {!hasMediaError ? (
-            <video
-              ref={videoRef}
-              key={activeVideo.src}
-              src={activeVideo.src}
-              poster={activeVideo.poster}
-              controls
-              playsInline
-              preload="metadata"
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onError={() => {
-                setHasMediaError(true);
-                setIsPlaying(false);
-              }}
-              className="m4-video"
-            />
-          ) : (
-            <div className="m4-placeholder">
-              <span>{activeVideo.label}</span>
-              <strong>{activeVideo.title}</strong>
-              <small>{activeVideo.subtitle}</small>
+        <div className="m4-showcase-stage" onClick={handleTogglePlay}>
+          <video
+            ref={videoRef}
+            key={activeVideo.src}
+            className="m4-showcase-video"
+            muted
+            playsInline
+            controls
+            preload={shouldPreload ? "auto" : "metadata"}
+            controlsList="nodownload nofullscreen noremoteplayback"
+            disablePictureInPicture
+          >
+            <source src={activeVideo.src} type="video/mp4" />
+          </video>
+
+          {videoError && (
+            <div className="m4-video-missing">
+              <span>{activeVideo.label} — {activeVideo.title}</span>
+              <p>
+                Video not found at <code>{activeVideo.src}</code>. Verify the file
+                path inside <code>public/</code>.
+              </p>
             </div>
           )}
         </div>
 
-        <div className="m4-tabs" role="tablist" aria-label="BMW M4 videos">
+        <div className="m4-video-grid" role="tablist" aria-label="BMW M4 videos">
           {VIDEOS.map((video, index) => {
-            const active = index === activeIndex;
+            const isSelected = index === activeIndex;
             return (
               <button
                 key={video.id}
                 type="button"
                 role="tab"
-                aria-selected={active}
+                aria-selected={isSelected}
                 onClick={() => handleSelectVideo(index)}
-                className={`m4-tab ${active ? "is-active" : ""}`}
+                className={`m4-video-card ${isSelected ? "is-selected" : ""}`}
               >
-                <span className="m4-tab-label">{video.label}</span>
-                <strong className="m4-tab-name">{video.title}</strong>
+                <div className="m4-card-top">
+                  <span>{video.label}</span>
+                  <small>{isSelected ? (isPlaying ? "PLAYING" : "SELECTED") : "OPEN"}</small>
+                </div>
+                <strong>{video.title}</strong>
+                <p>{video.subtitle}</p>
               </button>
             );
           })}
         </div>
 
-        <div className="m4-bottom">
+        <div className="m4-showcase-footer" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
+            className="m4-posts-btn"
             onClick={onExplorePosts}
-            className="m4-archive-btn"
           >
-            <Film size={13} strokeWidth={1.9} className="m4-icon" aria-hidden="true" />
-            <span>EXPLORE THE CAMPAIGN POSTS</span>
-            <ArrowUpRight size={13} strokeWidth={2} className="m4-icon" aria-hidden="true" />
+            <span className="m4-icon-badge">
+              <Film size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+            <span className="m4-posts-label">EXPLORE THE CAMPAIGN POSTS</span>
+            <ArrowUpRight size={14} strokeWidth={1.9} className="m4-posts-arrow" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <style jsx>{`
-        .m4-section {
-          padding: 64px 24px;
+        .m4-showcase-section {
+          position: relative;
+          width: 100%;
+          min-height: 100svh;
+          padding: 48px 4vw;
           background: radial-gradient(
-              circle at 70% 25%,
-              rgba(195, 205, 216, 0.08),
-              transparent 50%
+              circle at 72% 24%,
+              rgba(195, 205, 216, 0.1),
+              transparent 46%
             ),
             linear-gradient(155deg, #16181c 0%, #202429 52%, #121417 100%);
           color: #e6e8eb;
-          border-top: 1px solid rgba(230, 232, 235, 0.1);
-        }
-
-        .m4-card {
-          max-width: 680px;
-          margin: 0 auto;
-        }
-
-        .m4-top {
           display: flex;
-          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          touch-action: manipulation;
+        }
+
+        .m4-showcase-container {
+          position: relative;
+          width: 100%;
+          max-width: 1400px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .m4-showcase-header {
+          display: flex;
           align-items: flex-end;
           justify-content: space-between;
-          gap: 14px;
-          margin-bottom: 16px;
+          gap: 16px;
+          flex-wrap: nowrap;
         }
 
-        .m4-kicker {
-          display: block;
-          font-size: 9.5px;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
+        .m4-showcase-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          max-width: 680px;
+          min-width: 0;
+        }
+
+        .m4-showcase-index {
+          font-size: 11px;
+          letter-spacing: 0.22em;
           color: #a9b3be;
-          margin-bottom: 6px;
+          text-transform: uppercase;
         }
 
-        .m4-heading h3 {
-          margin: 0 0 5px;
+        .m4-showcase-title {
+          margin: 0;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(22px, 2.5vw, 30px);
+          font-size: clamp(26px, 3vw, 40px);
+          line-height: 1.08;
           font-weight: 400;
-          letter-spacing: -0.01em;
           text-transform: uppercase;
           color: #f3f5f7;
         }
 
-        .m4-heading h3 em {
-          font-style: italic;
+        .m4-showcase-title em {
           color: #bcc6d1;
+          font-style: italic;
         }
 
-        .m4-heading p {
+        .m4-showcase-desc {
           margin: 0;
-          max-width: 480px;
-          font-size: 12.5px;
-          line-height: 1.5;
-          color: rgba(230, 232, 235, 0.72);
+          font-size: 13.5px;
+          line-height: 1.55;
+          color: rgba(230, 232, 235, 0.8);
         }
 
-        .m4-play-btn {
+        .m4-touch-btn {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          padding: 8px 14px;
-          border-radius: 999px;
-          border: 1px solid rgba(230, 232, 235, 0.2);
-          background: rgba(34, 38, 43, 0.72);
-          color: #e6e8eb;
-          font-size: 9.5px;
-          letter-spacing: 0.18em;
+          gap: 8px;
+          font-size: 10px;
+          letter-spacing: 0.2em;
           text-transform: uppercase;
+          color: #f2f4f7;
+          background: rgba(196, 206, 217, 0.08);
+          padding: 8px 14px;
+          border: 1px solid rgba(196, 206, 217, 0.24);
+          border-radius: 999px;
+          white-space: nowrap;
+          flex-shrink: 0;
           cursor: pointer;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-play-btn:hover {
-          border-color: rgba(196, 206, 217, 0.7);
-          background: rgba(196, 206, 217, 0.14);
+        .m4-touch-btn:hover {
+          border-color: rgba(196, 206, 217, 0.55);
+          background: rgba(196, 206, 217, 0.16);
         }
 
-        .m4-frame {
+        .m4-showcase-stage {
+          position: relative;
           width: 100%;
-          aspect-ratio: 16 / 9;
+          max-width: min(100%, calc(74svh * var(--video-ratio, 1.7778)));
+          aspect-ratio: var(--video-ratio, 16 / 9);
+          margin: 0 auto;
+          background: #0e1013;
           border-radius: 14px;
+          border: 1px solid rgba(196, 206, 217, 0.22);
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
           overflow: hidden;
-          border: 1px solid rgba(230, 232, 235, 0.14);
-          background: #101215;
           cursor: pointer;
+          z-index: 1;
         }
 
-        .m4-video {
+        .m4-showcase-video {
           width: 100%;
           height: 100%;
           display: block;
-          object-fit: cover;
+          object-fit: contain;
+          object-position: center;
+          transform: translateZ(0);
+          backface-visibility: hidden;
         }
 
-        .m4-placeholder {
-          width: 100%;
-          height: 100%;
+        .m4-video-missing {
+          position: absolute;
+          inset: 16px;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 5px;
-          padding: 16px;
+          gap: 6px;
           text-align: center;
-          background: radial-gradient(
-              circle at 50% 45%,
-              rgba(196, 206, 217, 0.1),
-              transparent 55%
-            ),
-            #101215;
+          padding: 16px;
+          background: rgba(14, 16, 19, 0.92);
+          color: #f3f5f7;
+          font-size: 13px;
+          border-radius: 10px;
         }
 
-        .m4-placeholder span {
-          font-size: 9px;
+        .m4-video-missing span {
+          font-size: 10px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
-          color: #b8c2cd;
+          color: #bcc6d1;
         }
 
-        .m4-placeholder strong {
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: 16px;
-          font-weight: 400;
-          color: #f3f5f7;
+        .m4-video-missing p {
+          margin: 0;
+          font-size: 12.5px;
+          color: rgba(230, 232, 235, 0.78);
         }
 
-        .m4-placeholder small {
-          font-size: 11.5px;
-          color: rgba(230, 232, 235, 0.65);
-        }
-
-        .m4-tabs {
-          margin-top: 10px;
+        .m4-video-grid {
+          width: 100%;
+          max-width: min(100%, calc(74svh * var(--video-ratio, 1.7778)));
+          margin: 0 auto;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 8px;
+          gap: 12px;
         }
 
-        .m4-tab {
+        .m4-video-card {
           text-align: left;
-          padding: 10px 12px;
-          border-radius: 10px;
-          border: 1px solid rgba(230, 232, 235, 0.14);
-          background: rgba(34, 38, 43, 0.68);
+          padding: 13px 15px;
+          border-radius: 12px;
+          border: 1px solid rgba(196, 206, 217, 0.16);
+          background: rgba(28, 32, 37, 0.72);
           color: #f3f5f7;
           cursor: pointer;
           display: flex;
           flex-direction: column;
-          gap: 2px;
+          gap: 4px;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-tab.is-active {
-          border-color: rgba(196, 206, 217, 0.78);
+        .m4-video-card.is-selected {
+          border-color: rgba(196, 206, 217, 0.72);
           background: rgba(196, 206, 217, 0.14);
         }
 
-        .m4-tab-label {
-          font-size: 8.5px;
+        .m4-card-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 9.5px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: #b8c2cd;
+          color: #bcc6d1;
         }
 
-        .m4-tab-name {
+        .m4-card-top small {
+          color: rgba(230, 232, 235, 0.7);
+          font-size: 9px;
+        }
+
+        .m4-video-card strong {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 12.5px;
+          font-size: 14px;
           font-weight: 400;
           color: #f3f5f7;
         }
 
-        .m4-bottom {
-          margin-top: 14px;
+        .m4-video-card p {
+          margin: 0;
+          font-size: 11.5px;
+          color: rgba(230, 232, 235, 0.65);
         }
 
-        .m4-archive-btn {
+        .m4-showcase-footer {
+          position: relative;
+          z-index: 30;
+          width: 100%;
+          max-width: min(100%, calc(74svh * var(--video-ratio, 1.7778)));
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+
+        .m4-posts-btn {
+          position: relative;
+          z-index: 31;
           display: inline-flex;
           align-items: center;
-          gap: 9px;
-          padding: 10px 17px;
+          gap: 11px;
+          padding: 7px 16px 7px 8px;
           border-radius: 999px;
-          border: 1px solid rgba(230, 232, 235, 0.2);
-          background: rgba(34, 38, 43, 0.8);
-          color: #f3f5f7;
-          font-size: 10px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
+          border: 1px solid rgba(196, 206, 217, 0.42);
+          background: rgba(196, 206, 217, 0.14);
+          color: #f5f7fa;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
           cursor: pointer;
-          transition: border-color 0.2s ease, background 0.2s ease;
+          touch-action: manipulation;
+          transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
 
-        .m4-archive-btn:hover {
-          border-color: rgba(196, 206, 217, 0.75);
-          background: rgba(196, 206, 217, 0.15);
+        .m4-posts-btn:hover {
+          transform: translateY(-1px);
+          border-color: rgba(196, 206, 217, 0.8);
+          background: rgba(196, 206, 217, 0.22);
         }
 
-        .m4-icon {
+        .m4-icon-badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          background: #c4ced9;
+          color: #16181c;
+          flex-shrink: 0;
+        }
+
+        .m4-posts-label {
+          line-height: 1.2;
+        }
+
+        .m4-posts-arrow {
           color: #c4ced9;
+          flex-shrink: 0;
         }
 
-        @media (max-width: 640px) {
-          .m4-tabs {
+        @media (max-width: 800px) {
+          .m4-showcase-section {
+            min-height: auto;
+            display: block;
+            padding: 64px 16px;
+            border-top: 1px solid rgba(196, 206, 217, 0.14);
+            overflow: visible;
+          }
+
+          .m4-showcase-container {
+            max-width: 100%;
+            gap: 16px;
+          }
+
+          .m4-showcase-header {
+            flex-direction: column;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+          }
+
+          .m4-showcase-title {
+            font-size: 28px;
+            line-height: 1.05;
+          }
+
+          .m4-showcase-desc {
+            font-size: 13px;
+          }
+
+          .m4-showcase-stage,
+          .m4-video-grid,
+          .m4-showcase-footer {
+            max-width: 100%;
+            width: 100%;
+          }
+
+          .m4-showcase-stage {
+            height: auto;
+            aspect-ratio: var(--video-ratio, 16 / 9);
+            border-radius: 10px;
+          }
+
+          .m4-video-grid {
             grid-template-columns: 1fr;
+            gap: 10px;
+          }
+
+          .m4-showcase-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+          }
+
+          .m4-posts-btn {
+            width: 100%;
+            justify-content: space-between;
+            padding: 8px 14px 8px 8px;
           }
         }
       `}</style>
