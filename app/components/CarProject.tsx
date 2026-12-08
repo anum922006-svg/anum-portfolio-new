@@ -233,37 +233,16 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             </p>
           </div>
 
-          <div className="m4-header-actions" onClick={(e) => e.stopPropagation()}>
-            {!hasStarted && (
-              <button
-                type="button"
-                className="m4-action-pill"
-                onClick={startOnce}
-              >
-                <Play size={12} strokeWidth={2} aria-hidden="true" />
-                <span>CLICK TO PLAY</span>
-              </button>
-            )}
-
+          {!hasStarted && (
             <button
               type="button"
               className="m4-action-pill"
-              onClick={handleToggleMute}
-              aria-label={isMuted ? "Unmute volume" : "Mute volume"}
+              onClick={startOnce}
             >
-              {isMuted ? (
-                <>
-                  <VolumeX size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>VOICE OFF</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>VOICE ON</span>
-                </>
-              )}
+              <Play size={12} strokeWidth={2} aria-hidden="true" />
+              <span>CLICK TO PLAY</span>
             </button>
-          </div>
+          )}
         </div>
 
         <div className="m4-showcase-stage" onClick={startOnce}>
@@ -278,15 +257,6 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           >
             <source src={activeVideo.src} type="video/mp4" />
           </video>
-
-          {!hasStarted && !videoError && !postsViewOpen && (
-            <div className="m4-stage-prompt">
-              <span className="m4-stage-prompt-badge">
-                <Play size={13} strokeWidth={2} aria-hidden="true" />
-                <span>CLICK ONCE TO INTERACT</span>
-              </span>
-            </div>
-          )}
 
           <button
             type="button"
@@ -506,13 +476,6 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           color: rgba(230, 232, 235, 0.8);
         }
 
-        .m4-header-actions {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          flex-shrink: 0;
-        }
-
         .m4-action-pill {
           display: inline-flex;
           align-items: center;
@@ -526,6 +489,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           border: 1px solid rgba(196, 206, 217, 0.24);
           border-radius: 999px;
           white-space: nowrap;
+          flex-shrink: 0;
           cursor: pointer;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
@@ -563,30 +527,6 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
         .m4-showcase-video.is-faded {
           opacity: 0.2;
-        }
-
-        .m4-stage-prompt {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: rgba(14, 16, 19, 0.22);
-          pointer-events: none;
-        }
-
-        .m4-stage-prompt-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 9px 16px;
-          border-radius: 999px;
-          background: rgba(20, 23, 28, 0.86);
-          border: 1px solid rgba(196, 206, 217, 0.45);
-          color: #f3f5f7;
-          font-size: 10px;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
         }
 
         .m4-stage-volume-btn {
@@ -966,10 +906,6 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           .m4-showcase-desc {
             font-size: 13px;
-          }
-
-          .m4-header-actions {
-            flex-wrap: wrap;
           }
 
           .m4-showcase-stage,
