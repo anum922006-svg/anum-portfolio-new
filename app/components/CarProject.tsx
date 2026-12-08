@@ -1,150 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Image as ImageIcon, X } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const CALLOUT_BEATS = [
-  {
-    at: 0.05,
-    tag: "01 / CHASSIS & STANCE",
-    line: "Brooklyn Grey Metallic — sculpted for sharp road presence.",
-  },
-  {
-    at: 0.35,
-    tag: "02 / S58 POWERTRAIN",
-    line: "3.0L Twin-Turbo Inline-6 — 523 HP built for instant response.",
-  },
-  {
-    at: 0.68,
-    tag: "03 / M XDRIVE & DYNAMICS",
-    line: "8-Speed M Steptronic with M xDrive — power put down with precision.",
-  },
-  {
-    at: 0.9,
-    tag: "04 / COMPLETE SPEC",
-    line: "2025 BMW M4 Competition (G82 LCI) — ~3.4s 0–60 mph raw authority.",
-  },
-];
+import { useRef, useState } from "react";
+import { Image as ImageIcon, Play, Pause, X } from "lucide-react";
 
 export default function CarProject() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const pinWrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-
-  const [activeBeatIndex, setActiveBeatIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const pinWrap = pinWrapRef.current;
+  const toggleVideoPlay = () => {
     const video = videoRef.current;
-    if (!section || !pinWrap || !video) return;
+    if (!video) return;
 
-    let duration = 0;
-    let pendingTime: number | null = null;
-    let isSeeking = false;
-
-    const applySeek = (time: number) => {
-      if (!video || duration <= 0) return;
-      const clamped = Math.min(Math.max(time, 0), Math.max(0, duration - 0.03));
-      if (isSeeking || video.seeking) {
-        pendingTime = clamped;
-        return;
-      }
-      if (Math.abs(video.currentTime - clamped) < 0.02) return;
-
-      isSeeking = true;
-      pendingTime = null;
-      try {
-        if (typeof video.fastSeek === "function") {
-          video.fastSeek(clamped);
-        } else {
-          video.currentTime = clamped;
-        }
-      } catch {
-        isSeeking = false;
-      }
-    };
-
-    const handleSeeked = () => {
-      isSeeking = false;
-      if (pendingTime !== null) {
-        const next = pendingTime;
-        pendingTime = null;
-        applySeek(next);
-      }
-    };
-
-    const handleLoadedMetadata = () => {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        duration = video.duration;
-        video.pause();
-      }
-    };
-
-    if (video.readyState >= 1 && Number.isFinite(video.duration)) {
-      duration = video.duration;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
       video.pause();
+      setIsPlaying(false);
     }
-
-    video.addEventListener("loadedmetadata", handleLoadedMetadata);
-    video.addEventListener("seeked", handleSeeked);
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "+=300%",
-        pin: pinWrap,
-        scrub: 0.15,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          const p = self.progress;
-
-          if (progressBarRef.current) {
-            gsap.set(progressBarRef.current, { scaleX: p });
-          }
-
-          if (duration > 0) {
-            applySeek(p * duration);
-          }
-
-          let beatIdx = 0;
-          for (let i = 0; i < CALLOUT_BEATS.length; i++) {
-            if (p >= CALLOUT_BEATS[i].at) {
-              beatIdx = i;
-            }
-          }
-          setActiveBeatIndex((prev) => (prev !== beatIdx ? beatIdx : prev));
-        },
-      });
-    }, section);
-
-    return () => {
-      video.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      video.removeEventListener("seeked", handleSeeked);
-      ctx.revert();
-    };
-  }, []);
-
-  const currentBeat = CALLOUT_BEATS[activeBeatIndex] ?? CALLOUT_BEATS[0];
+  };
 
   return (
     <section
-      ref={sectionRef}
       id="bmw-m4-project"
       aria-label="BMW M4 Competition Campaign Showcase"
-      className="relative w-full bg-[#121619] text-[#E5DED5] border-t border-[#E5DED5]/10"
+      className="relative w-full bg-[#121619] text-[#E5DED5] border-t border-[#E5DED5]/10 py-16 px-6 md:px-12 lg:px-20"
     >
-      <div
-        ref={pinWrapRef}
-        className="relative min-h-screen w-full flex flex-col justify-between px-6 py-10 md:px-12 lg:px-20 max-w-7xl mx-auto"
-      >
+      <div className="max-w-7xl mx-auto flex flex-col gap-8">
+        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E5DED5]/15 pb-6">
           <div>
             <span className="text-[11px] tracking-[0.24em] uppercase text-[#C5A467] block mb-2">
@@ -156,45 +40,74 @@ export default function CarProject() {
           </div>
 
           <p className="text-sm sm:text-base text-[#E5DED5]/80 max-w-md md:text-right">
-            Scroll-controlled callout showcase—scroll to advance the video and follow every detail of the M4.
+            Tap or click the screen to play the BMW showcase with callouts—3.0L S58 twin-turbo power, sharp stance, and full detail.
           </p>
         </div>
 
-        <div className="my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Click-to-Play Video + Spec Callout Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
-            <div className="relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+            <div
+              onClick={toggleVideoPlay}
+              role="button"
+              tabIndex={0}
+              aria-label={isPlaying ? "Pause BMW showcase video" : "Play BMW showcase video"}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggleVideoPlay();
+                }
+              }}
+              className="group relative overflow-hidden rounded-2xl border border-[#E5DED5]/15 bg-[#0B0E10] shadow-[0_24px_70px_rgba(0,0,0,0.65)] cursor-pointer select-none"
+            >
               <video
                 ref={videoRef}
                 src={encodeURI(
                   "/projects/Car campaign/car videos/bmw showcase with callouts.mp4"
                 )}
-                muted
                 playsInline
                 preload="metadata"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
                 className="w-full h-auto max-h-[70vh] object-contain mx-auto block"
               />
 
-              <div className="h-1 w-full bg-[#E5DED5]/10">
-                <div
-                  ref={progressBarRef}
-                  className="h-full w-full origin-left bg-[#C5A467] scale-x-0"
-                />
+              {/* Play / Pause Indicator Overlay */}
+              <div
+                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
+                  isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A467]/70 bg-[#121619]/85 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-[#F5EFE4] backdrop-blur-sm">
+                  {isPlaying ? (
+                    <>
+                      <Pause className="w-4 h-4 text-[#C5A467]" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 text-[#C5A467] fill-[#C5A467]" />
+                      <span>Click Screen to Play</span>
+                    </>
+                  )}
+                </span>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[#E5DED5]/60">
-              <span>SCROLL CONTROLLED • BMW SHOWCASE WITH CALLOUTS</span>
-              <span>KEEP SCROLLING TO ADVANCE</span>
+              <span>BMW SHOWCASE WITH CALLOUTS</span>
+              <span>{isPlaying ? "PLAYING • CLICK TO PAUSE" : "CLICK SCREEN TO START"}</span>
             </div>
           </div>
 
           <div className="lg:col-span-4 flex flex-col justify-between gap-6 rounded-2xl border border-[#E5DED5]/15 bg-[#181E22]/90 p-6">
             <div>
               <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A467]">
-                {currentBeat.tag}
+                2025 G82 LCI HIGHLIGHTS
               </span>
               <p className="mt-3 font-serif text-2xl leading-snug text-[#F5F0E6]">
-                {currentBeat.line}
+                Precision engineering and callout detail—built to stand out on every frame.
               </p>
             </div>
 
@@ -215,9 +128,10 @@ export default function CarProject() {
           </div>
         </div>
 
+        {/* Bottom Bar: Click Icon to Open/Close Campaign Post */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DED5]/15 pt-5">
           <p className="text-xs sm:text-sm text-[#E5DED5]/75">
-            Scroll through the callout film or click the post icon to view the campaign post.
+            Click the screen to play the callout showcase, or click the post icon to open the campaign post.
           </p>
 
           <button
@@ -233,6 +147,7 @@ export default function CarProject() {
         </div>
       </div>
 
+      {/* Controllable Campaign Post Modal */}
       {postOpen && (
         <div
           role="dialog"
