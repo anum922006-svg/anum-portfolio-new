@@ -698,7 +698,7 @@ export default function Home() {
       <section id="selected-work" className="work-transition">
         <div className="transition-number">05</div>
 
-        <div className="selected-work-inner">
+        <div className="selected-work-column">
           <div className="transition-title">
             <span>SELECTED</span>
 
@@ -1150,11 +1150,11 @@ export default function Home() {
           top: 36px;
           right: 7vw;
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 11px;
-          font-weight: 600;
+          font-size: 10.5px;
+          font-weight: 700;
           line-height: 1;
           color: rgba(158, 134, 81, 0.72);
-          letter-spacing: 0.22em;
+          letter-spacing: 0.24em;
           margin-bottom: 0;
         }
 
@@ -1351,16 +1351,16 @@ export default function Home() {
           top: 36px;
           right: 7vw;
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 11px;
-          font-weight: 600;
+          font-size: 10.5px;
+          font-weight: 700;
           color: rgba(158, 134, 81, 0.72);
           line-height: 1;
-          letter-spacing: 0.22em;
+          letter-spacing: 0.24em;
           margin-bottom: 0;
         }
 
-        .selected-work-inner {
-          max-width: 640px;
+        .selected-work-column {
+          max-width: 560px;
         }
 
         .transition-title {
@@ -1391,7 +1391,7 @@ export default function Home() {
 
         .work-transition p {
           margin: 0;
-          max-width: 540px;
+          max-width: 480px;
           font-size: 15.5px;
           line-height: 1.65;
           color: rgba(229, 222, 213, 0.78);
