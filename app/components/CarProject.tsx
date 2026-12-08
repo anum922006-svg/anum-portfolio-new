@@ -17,7 +17,7 @@ const VIDEOS: CarVideoItem[] = [
     id: "callouts",
     label: "VIDEO 01",
     title: "Performance & Spec Callouts",
-    subtitle: "Technical highlights and motion callouts",
+    subtitle: "Technical highlights & motion callouts",
     src: "/videos/m4-callouts.mp4",
   },
   {
@@ -31,7 +31,7 @@ const VIDEOS: CarVideoItem[] = [
     id: "assembly",
     label: "VIDEO 03",
     title: "3D Assembly & Engineering",
-    subtitle: "Exploded structural and component sequence",
+    subtitle: "Exploded structural & component sequence",
     src: "/videos/m4-assembly.mp4",
   },
 ];
@@ -67,11 +67,10 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
   };
 
   return (
-    <section className="car-project-block" aria-label="BMW M4 Competition">
-      <div className="car-project-container">
-        <div className="car-project-bar">
-          <div className="car-project-meta">
-            <span className="car-project-kicker">05 / AUTOMOTIVE CAMPAIGN</span>
+    <section className="m4-post-section" aria-label="BMW M4 Competition">
+      <div className="m4-post-card">
+        <div className="m4-post-header">
+          <div className="m4-post-titles">
             <h3>BMW M4 COMPETITION</h3>
             <p>
               Brooklyn Grey metallic studio showcase, performance callouts, and
@@ -81,13 +80,13 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           <button
             type="button"
-            className="car-touch-btn"
+            className="m4-touch-btn"
             onClick={handleTogglePlay}
           >
             {isPlaying ? (
               <>
                 <Pause size={12} strokeWidth={2} aria-hidden="true" />
-                <span>PAUSE SEQUENCE</span>
+                <span>PAUSE</span>
               </>
             ) : (
               <>
@@ -98,7 +97,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           </button>
         </div>
 
-        <div className="car-screen-box" onClick={handleTogglePlay}>
+        <div className="m4-media-box" onClick={handleTogglePlay}>
           {!hasMediaError ? (
             <video
               ref={videoRef}
@@ -114,10 +113,10 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
                 setHasMediaError(true);
                 setIsPlaying(false);
               }}
-              className="car-screen-video"
+              className="m4-video-el"
             />
           ) : (
-            <div className="car-screen-fallback">
+            <div className="m4-media-fallback">
               <span>{activeVideo.label}</span>
               <strong>{activeVideo.title}</strong>
               <small>{activeVideo.subtitle}</small>
@@ -125,97 +124,83 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           )}
         </div>
 
-        <div className="car-video-row" role="tablist" aria-label="BMW M4 videos">
+        <div className="m4-switcher-row" role="tablist" aria-label="BMW M4 videos">
           {VIDEOS.map((video, index) => {
-            const isSelected = index === activeIndex;
+            const active = index === activeIndex;
             return (
               <button
                 key={video.id}
                 type="button"
                 role="tab"
-                aria-selected={isSelected}
+                aria-selected={active}
                 onClick={() => handleSelectVideo(index)}
-                className={`car-video-pill ${isSelected ? "active" : ""}`}
+                className={`m4-switcher-btn ${active ? "is-active" : ""}`}
               >
-                <div className="car-pill-top">
-                  <span>{video.label}</span>
-                  <small>{isSelected ? (isPlaying ? "PLAYING" : "SELECTED") : "OPEN"}</small>
-                </div>
-                <strong>{video.title}</strong>
-                <p>{video.subtitle}</p>
+                <span className="m4-switcher-num">{video.label}</span>
+                <strong className="m4-switcher-title">{video.title}</strong>
               </button>
             );
           })}
         </div>
 
-        <div className="car-archive-actions">
+        <div className="m4-archive-bar">
           <button
             type="button"
             onClick={onExplorePosts}
-            className="car-archive-link"
+            className="m4-archive-btn"
           >
-            <Film size={14} strokeWidth={1.9} className="car-archive-ic" aria-hidden="true" />
+            <Film size={14} strokeWidth={1.9} className="m4-archive-ic" aria-hidden="true" />
             <span>EXPLORE THE CAMPAIGN POSTS</span>
-            <ArrowUpRight size={14} strokeWidth={2} className="car-archive-ic" aria-hidden="true" />
+            <ArrowUpRight size={14} strokeWidth={2} className="m4-archive-ic" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <style jsx>{`
-        .car-project-block {
-          background: linear-gradient(180deg, #141916 0%, #0f1411 100%);
+        .m4-post-section {
+          padding: 40px 24px 72px;
+          background: transparent;
           color: #e5ded5;
-          padding: 72px 7vw;
-          border-top: 1px solid rgba(229, 222, 213, 0.1);
         }
 
-        .car-project-container {
-          max-width: 960px;
+        .m4-post-card {
+          max-width: 780px;
           margin: 0 auto;
         }
 
-        .car-project-bar {
+        .m4-post-header {
           display: flex;
           flex-wrap: wrap;
-          align-items: flex-start;
+          align-items: center;
           justify-content: space-between;
-          gap: 16px;
-          margin-bottom: 20px;
+          gap: 14px;
+          margin-bottom: 18px;
         }
 
-        .car-project-kicker {
-          display: block;
-          font-size: 9.5px;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-          color: #9e8651;
-          margin-bottom: 6px;
-        }
-
-        .car-project-meta h3 {
-          margin: 0 0 6px;
+        .m4-post-titles h3 {
+          margin: 0 0 4px;
           font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(24px, 3vw, 34px);
+          font-size: clamp(22px, 2.6vw, 30px);
           font-weight: 400;
-          letter-spacing: -0.02em;
+          letter-spacing: 0.02em;
+          text-transform: uppercase;
           color: #f4efe6;
         }
 
-        .car-project-meta p {
+        .m4-post-titles p {
           margin: 0;
-          max-width: 580px;
-          font-size: 13.5px;
-          line-height: 1.55;
+          font-size: 13px;
+          line-height: 1.5;
           color: rgba(229, 222, 213, 0.72);
         }
 
-        .car-touch-btn {
+        .m4-touch-btn {
           display: inline-flex;
           align-items: center;
           gap: 7px;
           padding: 8px 14px;
           border-radius: 999px;
-          border: 1px solid rgba(229, 222, 213, 0.2);
+          border: 1px solid rgba(229, 222, 213, 0.22);
           background: rgba(22, 30, 27, 0.75);
           color: #e5ded5;
           font-size: 9.5px;
@@ -225,29 +210,29 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .car-touch-btn:hover {
+        .m4-touch-btn:hover {
           border-color: rgba(214, 179, 106, 0.8);
           background: rgba(214, 179, 106, 0.14);
         }
 
-        .car-screen-box {
+        .m4-media-box {
           width: 100%;
           aspect-ratio: 16 / 9;
           border-radius: 14px;
           overflow: hidden;
           border: 1px solid rgba(229, 222, 213, 0.14);
-          background: #080b09;
+          background: #141916;
           cursor: pointer;
         }
 
-        .car-screen-video {
+        .m4-video-el {
           width: 100%;
           height: 100%;
           display: block;
           object-fit: cover;
         }
 
-        .car-screen-fallback {
+        .m4-media-fallback {
           width: 100%;
           height: 100%;
           display: flex;
@@ -257,92 +242,73 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           gap: 6px;
           padding: 20px;
           text-align: center;
-          background: radial-gradient(
-              circle at 50% 45%,
-              rgba(214, 179, 106, 0.1),
-              transparent 55%
-            ),
-            #090c0a;
+          background: #141916;
         }
 
-        .car-screen-fallback span {
+        .m4-media-fallback span {
           font-size: 9.5px;
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: #d6b36a;
         }
 
-        .car-screen-fallback strong {
+        .m4-media-fallback strong {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 19px;
+          font-size: 18px;
           font-weight: 400;
           color: #f4efe6;
         }
 
-        .car-screen-fallback small {
+        .m4-media-fallback small {
           font-size: 12px;
           color: rgba(229, 222, 213, 0.65);
         }
 
-        .car-video-row {
-          margin-top: 14px;
+        .m4-switcher-row {
+          margin-top: 12px;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
+          gap: 10px;
         }
 
-        .car-video-pill {
+        .m4-switcher-btn {
           text-align: left;
-          padding: 13px 15px;
-          border-radius: 11px;
+          padding: 10px 12px;
+          border-radius: 10px;
           border: 1px solid rgba(229, 222, 213, 0.14);
           background: rgba(22, 30, 27, 0.68);
           color: #f4efe6;
           cursor: pointer;
           display: flex;
           flex-direction: column;
-          gap: 4px;
+          gap: 3px;
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .car-video-pill.active {
+        .m4-switcher-btn.is-active {
           border-color: rgba(214, 179, 106, 0.85);
           background: rgba(214, 179, 106, 0.12);
         }
 
-        .car-pill-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 9.5px;
+        .m4-switcher-num {
+          font-size: 9px;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: #d6b36a;
         }
 
-        .car-pill-top small {
-          color: rgba(229, 222, 213, 0.72);
-          font-size: 9px;
-        }
-
-        .car-video-pill strong {
+        .m4-switcher-title {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 400;
           color: #f5efe6;
         }
 
-        .car-video-pill p {
-          margin: 0;
-          font-size: 11.5px;
-          color: rgba(229, 222, 213, 0.62);
-        }
-
-        .car-archive-actions {
+        .m4-archive-bar {
           margin-top: 16px;
         }
 
-        .car-archive-link {
+        .m4-archive-btn {
           display: inline-flex;
           align-items: center;
           gap: 9px;
@@ -358,17 +324,17 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
           transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .car-archive-link:hover {
+        .m4-archive-btn:hover {
           border-color: rgba(214, 179, 106, 0.85);
           background: rgba(214, 179, 106, 0.14);
         }
 
-        .car-archive-ic {
+        .m4-archive-ic {
           color: #d6b36a;
         }
 
-        @media (max-width: 820px) {
-          .car-video-row {
+        @media (max-width: 720px) {
+          .m4-switcher-row {
             grid-template-columns: 1fr;
           }
         }
