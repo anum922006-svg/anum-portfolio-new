@@ -1130,9 +1130,9 @@ export default function Home() {
         .section-light {
           position: relative;
           background: #e5ded5;
-          color: #111815;
+          color: #1a2822;
           padding: 115px 7vw;
-          border-top: 1px solid rgba(17, 24, 21, 0.1);
+          border-top: 1px solid rgba(26, 40, 34, 0.12);
         }
 
         .section-dark {
@@ -1172,7 +1172,7 @@ export default function Home() {
         }
 
         .about-copy {
-          color: #111815;
+          color: #1a2822;
         }
 
         .about-copy h2 {
@@ -1181,7 +1181,7 @@ export default function Home() {
           font-size: clamp(36px, 4.6vw, 68px);
           line-height: 1.04;
           letter-spacing: -0.02em;
-          color: #111815;
+          color: #1a2822;
         }
 
         .about-copy h2 em {
@@ -1194,7 +1194,7 @@ export default function Home() {
           font-size: 17px;
           line-height: 1.7;
           max-width: 720px;
-          color: #1c2420;
+          color: #22342c;
         }
 
         .about-create {
@@ -1279,7 +1279,7 @@ export default function Home() {
         }
 
         .bring-content {
-          color: #111815;
+          color: #1a2822;
           max-width: 820px;
         }
 
@@ -1290,7 +1290,7 @@ export default function Home() {
           line-height: 1.12;
           letter-spacing: -0.02em;
           font-weight: 400;
-          color: #111815;
+          color: #1a2822;
           max-width: 720px;
         }
 
@@ -1298,7 +1298,7 @@ export default function Home() {
           display: flex;
           flex-direction: column;
           gap: 0;
-          border-top: 1px solid rgba(17, 24, 21, 0.14);
+          border-top: 1px solid rgba(26, 40, 34, 0.15);
         }
 
         .bring-item {
@@ -1307,7 +1307,7 @@ export default function Home() {
           align-items: baseline;
           gap: 20px;
           padding: 28px 0;
-          border-bottom: 1px solid rgba(17, 24, 21, 0.14);
+          border-bottom: 1px solid rgba(26, 40, 34, 0.15);
           background: transparent;
           border-radius: 0;
           box-shadow: none;
@@ -1325,14 +1325,14 @@ export default function Home() {
           font-size: clamp(20px, 2.2vw, 28px);
           font-weight: 400;
           letter-spacing: 0.02em;
-          color: #111815;
+          color: #1a2822;
         }
 
         .bring-item p {
           margin: 0;
           font-size: 15px;
           line-height: 1.6;
-          color: #3a443f;
+          color: #2b3e35;
         }
 
         .work-transition {
