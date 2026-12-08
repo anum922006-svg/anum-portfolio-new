@@ -698,21 +698,19 @@ export default function Home() {
       <section id="selected-work" className="work-transition">
         <div className="transition-number">05</div>
 
-        <div className="selected-work-column">
-          <div className="transition-title">
-            <span>SELECTED</span>
+        <div className="transition-title">
+          <span>SELECTED</span>
 
-            <em>WORK.</em>
-          </div>
-
-          <div className="transition-line" />
-
-          <p>
-            Scroll down to explore each project showcase — tap any screen to play
-            its motion sequence, or open the campaign posts archive beneath each
-            piece.
-          </p>
+          <em>WORK.</em>
         </div>
+
+        <div className="transition-line" />
+
+        <p>
+          Scroll down to explore each project showcase — tap any screen to play
+          its motion sequence, or open the campaign posts archive beneath each
+          piece.
+        </p>
       </section>
 
       <ElevateProject />
@@ -1139,7 +1137,7 @@ export default function Home() {
 
         .section-dark {
           position: relative;
-          background: #111815;
+          background: #131715;
           color: #e5ded5;
           padding: 115px 7vw;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
@@ -1340,7 +1338,7 @@ export default function Home() {
 
         .work-transition {
           position: relative;
-          background: #141d19;
+          background: #131715;
           color: #e5ded5;
           padding: 110px 7vw 80px;
           border-top: 1px solid rgba(229, 222, 213, 0.1);
@@ -1357,10 +1355,6 @@ export default function Home() {
           line-height: 1;
           letter-spacing: 0.24em;
           margin-bottom: 0;
-        }
-
-        .selected-work-column {
-          max-width: 560px;
         }
 
         .transition-title {
@@ -1391,7 +1385,7 @@ export default function Home() {
 
         .work-transition p {
           margin: 0;
-          max-width: 480px;
+          max-width: 720px;
           font-size: 15.5px;
           line-height: 1.65;
           color: rgba(229, 222, 213, 0.78);
