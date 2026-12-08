@@ -9,30 +9,33 @@ export interface CarVideoItem {
   title: string;
   subtitle: string;
   src: string;
+  poster?: string;
 }
 
-// Update these paths if your MP4 files sit in a different subfolder inside /public
 const VIDEOS: CarVideoItem[] = [
   {
     id: "callouts",
     label: "VIDEO 01",
     title: "Performance & Spec Callouts",
     subtitle: "Technical highlights & motion callouts",
-    src: "/videos/m4-callouts.mp4",
+    src: "/projects/Car%20campaign/car%20videos/bmw%20showcase%20with%20callouts.mp4",
+    poster: "/projects/Car%20campaign/car%20images/image%201.jpeg",
   },
   {
     id: "showcase",
     label: "VIDEO 02",
     title: "BMW M4 Studio Showcase",
     subtitle: "Brooklyn Grey metallic studio presentation",
-    src: "/videos/m4-showcase.mp4",
+    src: "/projects/Car%20campaign/car%20videos/BMW%20M4%20Studio%20Showcase.mp4",
+    poster: "/projects/Car%20campaign/car%20images/image%202.jpeg",
   },
   {
     id: "assembly",
     label: "VIDEO 03",
     title: "3D Assembly & Engineering",
     subtitle: "Exploded structural & component sequence",
-    src: "/videos/m4-assembly.mp4",
+    src: "/projects/Car%20campaign/car%20videos/Car%20assembly%203d%20visual.mp4",
+    poster: "/projects/Car%20campaign/car%20images/image%201.jpeg",
   },
 ];
 
@@ -156,6 +159,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
       id="bmw-m4-competition"
       className="m4-showcase-section"
       style={frameDynamicStyle}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <div className="m4-showcase-container">
         <div className="m4-showcase-header">
@@ -194,6 +198,7 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
             ref={videoRef}
             key={activeVideo.src}
             className="m4-showcase-video"
+            poster={activeVideo.poster}
             muted
             playsInline
             controls
@@ -206,10 +211,11 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
 
           {videoError && (
             <div className="m4-video-missing">
-              <span>{activeVideo.label} — {activeVideo.title}</span>
+              <span>
+                {activeVideo.label} — {activeVideo.title}
+              </span>
               <p>
-                Video not found at <code>{activeVideo.src}</code>. Verify the file
-                path inside <code>public/</code>.
+                Video could not be loaded from <code>{activeVideo.src}</code>.
               </p>
             </div>
           )}
@@ -229,7 +235,9 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
               >
                 <div className="m4-card-top">
                   <span>{video.label}</span>
-                  <small>{isSelected ? (isPlaying ? "PLAYING" : "SELECTED") : "OPEN"}</small>
+                  <small>
+                    {isSelected ? (isPlaying ? "PLAYING" : "SELECTED") : "OPEN"}
+                  </small>
                 </div>
                 <strong>{video.title}</strong>
                 <p>{video.subtitle}</p>
@@ -248,7 +256,12 @@ export default function CarProject({ onExplorePosts }: CarProjectProps) {
               <Film size={15} strokeWidth={1.9} aria-hidden="true" />
             </span>
             <span className="m4-posts-label">EXPLORE THE CAMPAIGN POSTS</span>
-            <ArrowUpRight size={14} strokeWidth={1.9} className="m4-posts-arrow" aria-hidden="true" />
+            <ArrowUpRight
+              size={14}
+              strokeWidth={1.9}
+              className="m4-posts-arrow"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
