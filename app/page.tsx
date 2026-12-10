@@ -1249,7 +1249,8 @@ export default function Home() {
         .approach-flow {
           display: flex;
           flex-direction: column;
-          align-items: flex-start;
+          align-items: center;
+          text-align: center;
           gap: 10px;
         }
 
@@ -1263,7 +1264,7 @@ export default function Home() {
         .flow-arrow {
           color: #c7a96b;
           font-size: 20px;
-          padding-left: 8px;
+          text-align: center;
         }
 
         .approach-text {
